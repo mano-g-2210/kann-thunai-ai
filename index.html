@@ -5,9 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Kann Thunai AI — கண் துணை | A Tamil Voice Eye</title>
 <meta name="description" content="Kann Thunai AI: 21 tools in 6 categories, 10 languages with automatic voice, obstacle eye, traffic signal, currency and bus reading, SMS + WhatsApp SOS, fall guard and admin dashboard. Created by TEAM SCORPIO.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+Thambi+2:wght@500;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,900&family=Space+Grotesk:wght@400;500;700&family=Noto+Sans+Tamil:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="icon" type="image/jpeg" href="images/logo.jpg">
 <link rel="apple-touch-icon" href="images/logo.jpg">
 <link rel="stylesheet" href="style.css">
@@ -20,7 +17,7 @@
 <canvas id="lightningCanvas" aria-hidden="true"></canvas>
 <div class="grain" aria-hidden="true"></div>
 
-<!-- ============ OPENING INTRO · 5 SECONDS ============ -->
+<!-- ============ OPENING INTRO ============ -->
 <section id="arrival" class="view active" aria-label="Opening introduction">
   <div class="arrival-rings" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
   <div class="intro-rays" aria-hidden="true"></div>
@@ -41,7 +38,7 @@
     <span class="chip c-lime">🤟 Sign Support</span><span class="chip c-amber">💊 Medicine Song</span><span class="chip c-mint">✨ 21 Tools · 6 Categories</span><span class="chip c-gold">🌐 10 Languages</span>
   </div>
   <div class="intro-progress" aria-hidden="true"><i id="introBar"></i></div>
-  <p class="intro-count" id="introCount" aria-live="polite">Opening in 5 seconds…</p>
+  <p class="intro-count" id="introCount" aria-live="polite">Opening… Tap anywhere to enter</p>
   <div class="arrival-actions">
     <button id="enterBtn" class="btn btn-hero magnetic" type="button">Enter Kann Thunai <span aria-hidden="true">→</span></button>
     <button id="arrivalVoiceBtn" class="btn btn-glass magnetic" type="button">🔊 Hear the Tamil quote</button>
@@ -85,6 +82,19 @@
     </form>
   </div>
 </section>
+
+<!-- ============ PERMISSION GATE (server match) ============ -->
+<div id="permGate" class="perm-gate" hidden role="dialog" aria-modal="true" aria-label="Camera and location permission">
+  <div class="perm-card">
+    <img class="perm-logo" src="images/logo.jpg" alt="Kann Thunai AI logo">
+    <h2>Kann Thunai AI</h2>
+    <p class="perm-sub">21 tools · 6 categories · 10 languages<br>Allow camera and location so the eye can see and guide you.</p>
+    <div class="perm-row"><span class="perm-icon">📍</span><div><b>Location</b><p id="permLocText">Route, SOS and family alert use your live position.</p></div><button class="btn btn-hero" type="button" id="permGateLocBtn">Allow</button></div>
+    <div class="perm-row"><span class="perm-icon">📷</span><div><b>Camera</b><p id="permCamText">Obstacle, money, bus, text — camera sees and speaks</p></div><button class="btn btn-hero" type="button" id="permGateCamBtn">Allow</button></div>
+    <button class="btn btn-gold btn-full" type="button" id="permGateContinue">Continue →</button>
+    <p class="team-credit">Created by <b>TEAM SCORPIO</b></p>
+  </div>
+</div>
 
 <!-- ============ APP ============ -->
 <div id="appView" class="view">
@@ -379,7 +389,7 @@
       <article class="panel">
         <header><h3>Recognised text</h3><span class="stamp st-mint">TESSERACT OCR</span></header>
         <div class="btn-row">
-          <label class="btn btn-hero file-label">📄 Upload board / medicine photo<input id="ocrUpload" type="file" accept="image/*" hidden></label>
+          <label class="btn btn-hero file-label">📷 Take Photo / Upload board<input id="ocrUpload" type="file" accept="image/*" hidden></label>
           <button id="ocrGuideBtn" class="btn btn-glass" type="button">🔊 How to read a board</button>
         </div>
         <img id="ocrPreview" class="ocr-preview" alt="Uploaded document preview" hidden>

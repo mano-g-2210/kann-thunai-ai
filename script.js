@@ -263,10 +263,10 @@ function sha256Pure(ascii) {
 }
 function showView(id) {
   ["arrival", "loginView", "appView"].forEach((v) => $(v).classList.toggle("active", v === id));
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo(0,0);
   observeReveals();
 }
-let introTimer = null, introLeft = 5;
+let introTimer = null, introLeft = 1.2;
 let adminAuthed = false;
 function openPatientHome() {
   showView("appView"); gotoPage("home");
@@ -276,27 +276,18 @@ function openPatientHome() {
 function openAdminLogin() { showView("loginView"); startEye($("eyeCanvas")); irisFromTyping(); }
 function finishIntro() {
   if (introTimer) { clearInterval(introTimer); introTimer = null; }
-  if ($("arrival").classList.contains("active")) { openPatientHome(); toast("Welcome to Kann Thunai AI 👁"); }
+  if ($("arrival").classList.contains("active")) { openPatientHome(); const g=$("permGate"); if(g && !sessionStorage.getItem("ktPermSeen")) g.hidden=false; toast("Welcome to Kann Thunai AI 👁"); }
 }
 function startIntro() {
   
-  /* grand intro particles */
-  (()=>{const box=$("introParticles");if(!box||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-    const cols=["#ffd166","#ff5d8f","#2ee6a8","#ff6b4a","#ffb627","#ffffff"];
-    for(let n=0;n<90;n++){const p=document.createElement("i"),a=Math.random()*Math.PI*2,d=180+Math.random()*520,s=3+Math.random()*7;
-      p.style.width=p.style.height=s+"px";p.style.background=cols[n%cols.length];
-      p.style.boxShadow=`0 0 ${s*3}px ${cols[n%cols.length]}`;
-      p.style.setProperty("--x",Math.cos(a)*d+"px");p.style.setProperty("--y",Math.sin(a)*d*.72+"px");
-      p.style.setProperty("--d",(2.6+Math.random()*2)+"s");p.style.setProperty("--dl",(Math.random()*.9)+"s");
-      box.appendChild(p);}})();
   const bar = $("introBar"), count = $("introCount");
   const t0 = Date.now();
   introTimer = setInterval(() => {
     const elapsed = (Date.now() - t0) / 1000;
-    const left = Math.max(0, 5 - elapsed);
-    if (bar) bar.style.width = Math.min(100, elapsed / 5 * 100) + "%";
-    if (count) count.textContent = left > 0 ? `Opening in ${Math.ceil(left)} second${Math.ceil(left) === 1 ? "" : "s"}…` : "Opening…";
-    if (elapsed >= 5) finishIntro();
+    const left = Math.max(0, 1.2 - elapsed);
+    if (bar) bar.style.width = Math.min(100, elapsed / 1.2 * 100) + "%";
+    if (count) count.textContent = "Opening… Tap anywhere to enter";
+    if (elapsed >= 1.2) finishIntro();
   }, 100);
 }
 startIntro();
@@ -399,7 +390,7 @@ function gotoPage(page) {
   if (page === "dashboard" && !adminAuthed) { openAdminLogin(); return; }
   $$(".page").forEach((p) => p.classList.toggle("active", p.id === "page-" + page));
   $$(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.nav === page));
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo(0,0);
   observeReveals();
   if (page === "dashboard") { animateCounts(); drawCharts(); }
 }
@@ -2800,4 +2791,13 @@ setInterval(updateRealStats, 3000);
   const crBtn=$("crowdCheckBtn"); if(crBtn)crBtn.addEventListener("click",async()=>{try{out("crowdResult","Checking crowd…"); const d=await pixels($("crowdFile")); let edges=0; for(let i=0;i<d.length-16;i+=16){if(Math.abs(d[i]-d[i+16])>42)edges++;} const en=edges>900?"Busy area ahead — many shapes and movement. Walk slowly, use your cane, or press HELP.":edges>420?"Moderate crowd ahead. Walk slowly and listen.":"Calm area ahead. You can walk carefully."; out("crowdResult",en); say(en,en); if(navigator.vibrate&&edges>900)navigator.vibrate([200,100,200]);}catch(e){out("crowdResult",e.message);}});
   const bkBtn=$("bankGuideBtn"); if(bkBtn)bkBtn.addEventListener("click",()=>{const en="Voice banking help. For balance, use your bank missed-call number or passbook. For UPI, open your UPI app, check the name before paying, and enter PIN only on the bank screen. At ATM, cover the keypad and take your card back. Never share OTP or PIN with anyone — bank staff will never ask. For fraud, call 1930 immediately."; out("bankResult",en); say(en,en);});
   const pc=$("permCameraBtn"); if(pc)pc.addEventListener("click",async()=>{try{const st=await navigator.mediaDevices.getUserMedia({video:true}); st.getTracks().forEach(t=>t.stop()); toast("Camera permission allowed ✓"); say("Camera permission kedachiduchu.","Camera permission allowed.");}catch(e){toast("Camera blocked — enable Camera in browser site settings, or use Take Photo in tools.");}});
+})();
+
+/* server-match: tap intro to skip + permission gate */
+(function(){
+  const arr=$("arrival"); if(arr) arr.addEventListener("click",e=>{ if(e.target.closest("#arrivalVoiceBtn"))return; finishIntro(); });
+  const gate=$("permGate"); if(!gate) return;
+  const cont=$("permGateContinue"); if(cont) cont.addEventListener("click",()=>{sessionStorage.setItem("ktPermSeen","1");gate.hidden=true;});
+  const loc=$("permGateLocBtn"); if(loc) loc.addEventListener("click",()=>{ const b=document.querySelector("[data-allow-location]"); if(b)b.click(); $("permLocText").textContent="Location requested — press Allow in the browser popup."; });
+  const cam=$("permGateCamBtn"); if(cam) cam.addEventListener("click",async()=>{ try{const st=await navigator.mediaDevices.getUserMedia({video:true});st.getTracks().forEach(x=>x.stop());$("permCamText").textContent="Camera allowed ✓ — camera sees and speaks.";}catch(e){$("permCamText").innerHTML='<span style="color:#c00;font-weight:700">Blocked for now — app still works. Enable anytime in browser site settings, or use Take Photo in tools.</span>';} });
 })();
