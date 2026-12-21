@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Kann Thunai AI — கண் துணை | A Tamil Voice Eye</title>
-<meta name="description" content="Kann Thunai AI: AI-powered accessibility and navigation assistant. Obstacle eye, text reader, object finder, accessible Tamil voice routes, family SOS alerts, sign support and medicine care.">
+<meta name="description" content="Kann Thunai AI: 21 tools in 6 categories, 10 languages with automatic voice, obstacle eye, traffic signal, currency and bus reading, SMS + WhatsApp SOS, fall guard and admin dashboard. Created by TEAM SCORPIO.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Thambi+2:wght@500;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,900&family=Space+Grotesk:wght@400;500;700&family=Noto+Sans+Tamil:wght@400;600;800&display=swap" rel="stylesheet">
@@ -38,7 +38,7 @@
   <div class="arrival-chips" aria-hidden="true">
     <span class="chip c-coral">👁 Obstacle Eye</span><span class="chip c-gold">🗣 Tamil Voice</span>
     <span class="chip c-mint">🧭 Tamil Routes</span><span class="chip c-pink">🆘 Family Alert</span>
-    <span class="chip c-lime">🤟 Sign Support</span><span class="chip c-amber">💊 Medicine Song</span>
+    <span class="chip c-lime">🤟 Sign Support</span><span class="chip c-amber">💊 Medicine Song</span><span class="chip c-mint">✨ 21 Tools · 6 Categories</span><span class="chip c-gold">🌐 10 Languages</span>
   </div>
   <div class="intro-progress" aria-hidden="true"><i id="introBar"></i></div>
   <p class="intro-count" id="introCount" aria-live="polite">Opening in 5 seconds…</p>
@@ -46,6 +46,7 @@
     <button id="enterBtn" class="btn btn-hero magnetic" type="button">Enter Kann Thunai <span aria-hidden="true">→</span></button>
     <button id="arrivalVoiceBtn" class="btn btn-glass magnetic" type="button">🔊 Hear the Tamil quote</button>
   </div>
+  <p class="team-credit">Created by <b>TEAM SCORPIO</b></p>
   <button id="skipArrival" class="skip-arrival" type="button">Skip intro</button>
 </section>
 
@@ -103,10 +104,11 @@
       <button type="button" data-nav="family" class="nav-btn">❤ Family &amp; SOS</button>
       <button type="button" data-nav="sign" class="nav-btn">🤟 Sign &amp; Elderly</button>
       <button type="button" data-nav="ask" class="nav-btn">💬 Ask AI</button>
+      <button type="button" data-nav="smart" class="nav-btn">✨ Smart Tools</button>
       <button type="button" data-nav="message" class="nav-btn">✉ Message</button>
     </nav>
     <div class="top-actions">
-      <button id="langToggle" type="button" class="chip-btn" aria-label="Toggle voice language">Voice: Tamil</button>
+      <label class="lang-label" for="langToggle">🌐 Voice</label><select id="langToggle" class="chip-btn lang-select" aria-label="Voice language — 10 languages, automatic voice"><option value="ta">தமிழ் Tamil</option><option value="en">English</option><option value="hi">हिन्दी Hindi</option><option value="te">తెలుగు Telugu</option><option value="kn">ಕನ್ನಡ Kannada</option><option value="ml">മലയാളം Malayalam</option><option value="bn">বাংলা Bengali</option><option value="mr">मराठी Marathi</option><option value="fr">Français French</option><option value="de">Deutsch German</option></select>
       <button id="largeTextToggle" type="button" class="chip-btn" aria-pressed="false">A+ Large</button>
       <button id="contrastToggle" type="button" class="chip-btn" aria-pressed="false">Contrast</button>
       <button id="adminOpenBtn" type="button" class="chip-btn">🛡 Admin Login</button>
@@ -124,7 +126,7 @@
         <img class="home-logo reveal" src="images/logo.jpg" alt="Kann Thunai AI logo">
         <p class="eyebrow reveal">KANN THUNAI AI · YOUR VOICE EYE</p>
         <h2 class="hero-title reveal">Eyes that<br><span class="outline-light">speak.</span><br>Hands that <em>care.</em></h2>
-        <p class="hero-sub reveal">Camera sees. Tamil voice guides. Family stays close.</p>
+        <p class="hero-sub reveal">Camera sees. Voice guides in 10 languages. Family stays close.<br><b>21 tools · 6 categories · SMS + WhatsApp SOS</b></p>
         <div class="hero-actions reveal">
           <button class="btn btn-help magnetic" type="button" data-help-onetap>🆘 HELP — One Tap Location to Family</button>
           <button class="btn btn-hero magnetic" type="button" data-goto="obstacle">👁 Open Camera Eye</button>
@@ -133,6 +135,7 @@
           <div><b>📍 Live Location</b><p class="loc-status" aria-live="polite">Press Allow Location — Kann Thunai will find and watch your live position.</p></div>
           <div class="btn-row">
             <button class="btn btn-gold" type="button" data-allow-location>Allow Location</button>
+            <button class="btn btn-glass" type="button" id="permCameraBtn">Allow Camera</button>
             <button class="btn btn-glass" type="button" data-share-location>Share Location</button>
           </div>
         </div>
@@ -155,6 +158,20 @@
       <button class="home-tile ht-emerald" type="button" data-goto="finder">🔎<b>Object Finder</b><small>Find objects by camera</small></button>
       <button class="home-tile ht-maroon" type="button" data-goto="things">🎒<b>Find My Things</b><small>Remember places</small></button>
       <button class="home-tile ht-gold" type="button" data-goto="sign">🤟<b>Sign &amp; Elderly</b><small>Care tools</small></button>
+      <button class="home-tile ht-emerald" type="button" data-goto="smart">✨<b>Smart Tools</b><small>Signal · Money · Bus · Fall</small></button>
+    </div>
+  
+    <div class="cat-overview reveal" aria-label="21 tools in 6 categories">
+      <h3 class="section-title">21 tools. <em>6 categories.</em></h3>
+      <div class="cat-grid">
+        <article class="cat-card"><b>👁 Vision · 5</b><span>Obstacle Eye · Object Finder · Family Face · Colour Match · Crowd Alert</span><button class="btn btn-glass" type="button" data-goto="obstacle">Open Vision</button></article>
+        <article class="cat-card"><b>📖 Reading · 5</b><span>Text Reader · Traffic Signal · Currency Identify · Bus Reader · Expiry Checker</span><button class="btn btn-glass" type="button" data-goto="reader">Open Reading</button></article>
+        <article class="cat-card"><b>🧭 Navigation · 4</b><span>Voice Route · Indoor Navigation · Find My Things · Smart Glass Mode</span><button class="btn btn-glass" type="button" data-goto="route">Open Navigation</button></article>
+        <article class="cat-card"><b>🆘 Safety · 2</b><span>One-Tap SOS — SMS + WhatsApp with live location · Fall Detection</span><button class="btn btn-glass" type="button" data-goto="family">Open Safety</button></article>
+        <article class="cat-card"><b>❤ Daily Help · 4</b><span>Ask AI · Medicine Song Reminder · Sign &amp; Elderly · Voice Banking Help</span><button class="btn btn-glass" type="button" data-goto="ask">Open Daily Help</button></article>
+        <article class="cat-card"><b>🛡 Admin · 1</b><span>Admin Dashboard — inbox, family alerts, login records, live counts</span><button class="btn btn-glass" type="button" data-goto="dashboard">Open Admin</button></article>
+      </div>
+      <p class="lang-note">🌐 10 languages — Tamil, English, Hindi, Telugu, Kannada, Malayalam, Bengali, Marathi, French, German. Voice speaks automatically in the selected language; no voice-pack install warning.</p>
     </div>
   </section>
 
@@ -329,7 +346,7 @@
         </article>
         <article class="panel help-card">
           <header><h3>Need help right now?</h3><span class="stamp st-pink">ONE TAP</span></header>
-          <p class="muted">One touch → WhatsApp location to family.</p>
+          <p class="muted">One touch → SMS + WhatsApp location to family.</p>
           <button class="btn btn-help btn-full" type="button" data-help-onetap>🆘 HELP — Share Location to Family</button>
         </article>
       </div>
@@ -535,7 +552,7 @@
       <div class="stack">
         <article class="panel sos-panel">
           <button id="helpOneTapBtn" class="help-big" type="button" data-help-onetap>🆘 HELP<span>One tap — location to family</span></button>
-          <p id="helpStatus" class="result-text" aria-live="polite">HELP → WhatsApp location to family.</p>
+          <p id="helpStatus" class="result-text" aria-live="polite">HELP → SMS first, then WhatsApp — live location to family. Alert saved for admin.</p>
           <div class="btn-row center" id="shareLinks"></div>
           <div class="location-panel">
             <div><b>📍 Live location</b><p class="loc-status" aria-live="polite">Allow location once — SOS and HELP become instant.</p></div>
@@ -547,8 +564,8 @@
           </div>
         </article>
         <article class="panel sos-panel">
-          <button id="sosBtn" class="sos-btn" type="button" aria-label="Press SOS emergency button">SOS<span>One touch — WhatsApp alert</span></button>
-          <p id="sosStatus" class="result-text" aria-live="polite">One touch → WhatsApp alert.</p>
+          <button id="sosBtn" class="sos-btn" type="button" aria-label="Press SOS emergency button">SOS<span>One touch — SMS + WhatsApp alert</span></button>
+          <p id="sosStatus" class="result-text" aria-live="polite">One touch → admin alert saved, SMS opens, WhatsApp button ready.</p>
           <div class="btn-row center">
             <button id="locationBtn" class="btn btn-glass" type="button">📍 Add location to alert</button>
             <button id="copyAlertBtn" class="btn btn-gold" type="button">Copy family alert</button>
@@ -746,11 +763,69 @@
       </article>
     </div>
   </section>
+  <section id="page-smart" class="page" aria-label="Smart tools">
+    <h3 class="section-title reveal">Smart <em>Tools.</em></h3>
+    <p class="lang-note">21 tools in 6 categories — Vision · Reading · Navigation · Safety · Daily Help · Admin. 10 languages with automatic voice.</p>
+    <div class="grid">
+      <article class="panel"><header><h3>🚦 Traffic Signal</h3><span class="stamp st-mint">CAMERA COLOUR AI</span></header>
+        <p>Upload or capture a signal photo. Kann Thunai checks red, yellow and green light and speaks in Tamil.</p>
+        <input id="signalFile" type="file" accept="image/*" capture="environment">
+        <div class="btn-row"><button id="signalBtn" class="btn btn-hero" type="button">Check Signal</button></div>
+        <p id="signalResult" class="result-text" aria-live="polite"></p></article>
+      <article class="panel"><header><h3>💵 Currency Identify</h3><span class="stamp st-gold">OCR</span></header>
+        <p>Photo of an Indian note. OCR reads the number and speaks the value.</p>
+        <input id="moneyFile" type="file" accept="image/*" capture="environment">
+        <div class="btn-row"><button id="moneySmartBtn" class="btn btn-hero" type="button">Identify Note</button></div>
+        <p id="moneyResult" class="result-text" aria-live="polite"></p></article>
+      <article class="panel"><header><h3>🚌 Bus Number Reader</h3><span class="stamp st-mint">OCR</span></header>
+        <p>Photo of bus board. OCR reads bus number and route text aloud.</p>
+        <input id="busFile" type="file" accept="image/*" capture="environment">
+        <div class="btn-row"><button id="busBtn" class="btn btn-hero" type="button">Read Bus Board</button></div>
+        <p id="busSmartResult" class="result-text" aria-live="polite"></p></article>
+      <article class="panel"><header><h3>🚨 Fall Detection</h3><span class="stamp st-coral">MOTION SENSOR</span></header>
+        <p>Keep phone in pocket. Sudden fall motion triggers voice check and family alert option.</p>
+        <div class="btn-row"><button id="fallStartBtn" class="btn btn-hero" type="button">Start Fall Watch</button><button id="fallStopBtn" class="btn btn-glass" type="button">Stop</button><button id="fallSmartTestBtn" class="btn btn-gold" type="button">Test Alert</button></div>
+        <p id="fallResult" class="result-text" aria-live="polite"></p></article>
+      <article class="panel"><header><h3>👨‍👩‍👧 Family Face</h3><span class="stamp st-gold">SAVE + MATCH</span></header>
+        <p>Save a family photo with name on this device, then compare a new photo by image fingerprint.</p>
+        <input id="faceName" type="text" placeholder="Family member name"><input id="faceFile" type="file" accept="image/*" capture="user">
+        <div class="btn-row"><button id="faceSaveBtn" class="btn btn-gold" type="button">Save Family Face</button><button id="faceMatchBtn" class="btn btn-hero" type="button">Who Is This?</button></div>
+        <p id="faceResult" class="result-text" aria-live="polite"></p></article>
+      <article class="panel"><header><h3>🏥 Indoor Navigation</h3><span class="stamp st-mint">STEP GUIDE</span></header>
+        <p>Choose place inside hospital, college or mall. Tamil step-by-step voice guide.</p>
+        <select id="indoorPlace"><option>Hospital Reception to Pharmacy</option><option>College Gate to Office</option><option>Mall Entrance to Lift</option><option>Bus Stand to Ticket Counter</option></select>
+        <div class="btn-row"><button id="indoorBtn" class="btn btn-hero" type="button">Start Indoor Guide</button><button id="indoorNextBtn" class="btn btn-gold" type="button">Next Step</button></div>
+        <p id="indoorResult" class="result-text" aria-live="polite"></p></article>
+      <article class="panel"><header><h3>👓 Smart Glass Mode</h3><span class="stamp st-coral">HANDS-FREE</span></header>
+        <p>Big text, voice-first mode for smart glass / phone on chest. Say commands or tap once.</p>
+        <div class="btn-row"><button id="glassBtn" class="btn btn-hero" type="button">Start Smart Glass</button><button id="glassVoiceBtn" class="btn btn-gold" type="button">Voice Command</button></div>
+        <p id="glassResult" class="result-text" aria-live="polite"></p></article>
+      <article class="panel"><header><h3>🎨 Colour Match</h3><span class="stamp st-pink">VISION</span></header>
+        <p>Photo of a dress or object. Kann Thunai names the main colour aloud.</p>
+        <input id="colourFile" type="file" accept="image/*" capture="environment">
+        <div class="btn-row"><button id="colourMatchBtn" class="btn btn-hero" type="button">Identify Colour</button></div>
+        <p id="colourResult" class="result-text" aria-live="polite"></p></article>
+      <article class="panel"><header><h3>🥛 Expiry Checker</h3><span class="stamp st-gold">READING · OCR</span></header>
+        <p>Photo of a food packet date. OCR reads the expiry date and warns if it has passed.</p>
+        <input id="expiryFile" type="file" accept="image/*" capture="environment">
+        <div class="btn-row"><button id="expiryCheckBtn" class="btn btn-hero" type="button">Check Expiry</button></div>
+        <p id="expiryResult" class="result-text" aria-live="polite"></p></article>
+      <article class="panel"><header><h3>👥 Crowd Alert</h3><span class="stamp st-coral">VISION</span></header>
+        <p>Photo of the place ahead. Kann Thunai estimates crowd colours and movement area and advises caution.</p>
+        <input id="crowdFile" type="file" accept="image/*" capture="environment">
+        <div class="btn-row"><button id="crowdCheckBtn" class="btn btn-hero" type="button">Check Crowd</button></div>
+        <p id="crowdResult" class="result-text" aria-live="polite"></p></article>
+      <article class="panel"><header><h3>🏦 Voice Banking Help</h3><span class="stamp st-mint">DAILY HELP</span></header>
+        <p>Balance, UPI, ATM and fraud guidance spoken step by step. Never share OTP or PIN with anyone.</p>
+        <div class="btn-row"><button id="bankGuideBtn" class="btn btn-hero" type="button">Hear Banking Guide</button><a class="btn btn-gold" href="tel:1930">Call 1930 Fraud Helpline</a></div>
+        <p id="bankResult" class="result-text" aria-live="polite"></p></article>
+    </div>
+  </section>
   </main>
 
   <footer class="footer">
     <div><b>KANN THUNAI AI</b><span lang="ta">கண் துணை</span><p lang="ta">கண் இல்லாதவருக்கும் உலகம் ஒளிரட்டும்.</p></div>
-    <div><b>Rathinam Technical Campus</b><p>SRIT Innovathon 2026<br>Social Impact &amp; Sustainability · Problem 35</p></div>
+    <div><b>Rathinam Technical Campus</b><p>SRIT Innovathon 2026<br>Social Impact &amp; Sustainability · Problem 35<br>Created by <b>TEAM SCORPIO</b></p></div>
     <button id="footerTopBtn" class="btn btn-glass" type="button">Back to top ↑</button>
   </footer>
 

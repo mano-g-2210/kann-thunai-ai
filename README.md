@@ -5,6 +5,7 @@
 AI-Powered Accessibility and Navigation Assistant for Persons with Disabilities —
 SRIT Innovathon 2026 · Social Impact & Sustainability · Problem 35.
 Rathinam Technical Campus.
+Created by **TEAM SCORPIO**.
 
 Real-time project flow: 5-second Tamil + English quote opening intro →
 patient home directly → separate tool stages. Admin login is separate
@@ -139,3 +140,25 @@ with guided accessible steps as fallback so guidance never stops.
 ## Offline / local mode
 
 Running locally (VS Code Go Live) there is no backend server, so the app never calls `/api/*` there — it runs in local mode, records save in this browser, and the app never shows a raw network error. Route, place search, camera model and OCR each have a timeout and a working on-device fallback (guided Tamil route steps, voice guidance, read-aloud) with a friendly bottom message.
+
+## Update — 21 tools, 6 categories, 10 languages
+
+- **21 tools in 6 categories:** Vision (Obstacle Eye, Object Finder, Family
+  Face, Colour Match, Crowd Alert) · Reading (Text Reader, Traffic Signal,
+  Currency Identify, Bus Reader, Expiry Checker) · Navigation (Voice Route,
+  Indoor Navigation, Find My Things, Smart Glass Mode) · Safety (One-Tap
+  SOS, Fall Detection) · Daily Help (Ask AI, Medicine Song Reminder, Sign &
+  Elderly, Voice Banking Help) · Admin (Admin Dashboard).
+- **10 languages:** Tamil, English, Hindi, Telugu, Kannada, Malayalam,
+  Bengali, Marathi, French, German — pick from the header Voice menu.
+  Automatic voice: device voice when present, otherwise online speech audio
+  in the selected language (needs internet); no voice-pack install warning.
+  Answers are translated for the selected language when online.
+- **SOS / HELP:** alert is saved for admin first, SMS opens first (works
+  without internet), and the WhatsApp button stays ready with the same live
+  location. Press Send in SMS/WhatsApp — automatic sending needs a paid
+  SMS/WhatsApp Business provider.
+- **Smooth:** static cream sun-ray + gold-wave background, heavy
+  always-running animation/blur removed. Logo reads **KANN THUNAI**.
+- Camera/location permission: Allow Location + Allow Camera on Home; if
+  camera is blocked, enable it in browser site settings or use Take Photo.

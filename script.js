@@ -120,17 +120,53 @@ const TAMIL = {
   sosSent: "அவசர எச்சரிக்கை அனுப்பப்பட்டது. உதவி வரும். அமைதியாக இருங்கள்.",
   sosCancel: "எஸ் ஓ எஸ் ரத்து செய்யப்பட்டது. நீங்கள் பாதுகாப்பாக இருக்கிறீர்கள்.",
 };
-function speak(text, lang) {
+/* 10 languages, automatic voice: device voice if present, otherwise
+   online speech audio in the selected language — no install warning.
+   Offline with no voice pack: silent device fallback, text still shown. */
+const LANGS = { ta:{bcp:"ta-IN",name:"Tamil",ready:"குரல் தயார்."}, en:{bcp:"en-IN",name:"English",ready:"Voice ready."},
+  hi:{bcp:"hi-IN",name:"Hindi",ready:"आवाज़ तैयार है।"}, te:{bcp:"te-IN",name:"Telugu",ready:"వాయిస్ సిద్ధంగా ఉంది."},
+  kn:{bcp:"kn-IN",name:"Kannada",ready:"ಧ್ವನಿ ಸಿದ್ಧವಾಗಿದೆ."}, ml:{bcp:"ml-IN",name:"Malayalam",ready:"ശബ്ദം തയ്യാറാണ്."},
+  bn:{bcp:"bn-IN",name:"Bengali",ready:"ভয়েস প্রস্তুত।"}, mr:{bcp:"mr-IN",name:"Marathi",ready:"आवाज तयार आहे."},
+  fr:{bcp:"fr-FR",name:"French",ready:"Voix prête."}, de:{bcp:"de-DE",name:"German",ready:"Stimme bereit."} };
+if (!LANGS[voiceLang]) voiceLang = "ta";
+let autoAudio = null;
+function speakOnline(text, lang) {
+  try {
+    if (autoAudio) { autoAudio.pause(); autoAudio = null; }
+    const chunk = String(text).slice(0, 180);
+    autoAudio = new Audio("https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" + lang + "&q=" + encodeURIComponent(chunk));
+    autoAudio.play().catch(() => deviceSpeak(text, "en"));
+  } catch { deviceSpeak(text, "en"); }
+}
+function deviceSpeak(text, lang) {
   if (!window.speechSynthesis) { toast(text); return; }
-  const useLang = lang || voiceLang;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = useLang === "ta" ? "ta-IN" : "en-IN";
-  const v = pickVoice(useLang); if (v) u.voice = v;
+  u.lang = (LANGS[lang] || LANGS.en).bcp;
+  const v = pickVoice(lang); if (v) u.voice = v;
   u.rate = 0.96; u.pitch = 1.12;
   try { speechSynthesis.speak(u); } catch { toast(text); }
 }
-function speakBoth(taText, enText) { speak(voiceLang === "ta" ? taText : enText); }
+function speak(text, lang) {
+  const useLang = LANGS[lang] ? lang : voiceLang;
+  loadVoices();
+  const hasVoice = voices.some((v) => v.lang && v.lang.toLowerCase().startsWith(useLang));
+  if (hasVoice || !navigator.onLine) deviceSpeak(text, useLang);
+  else speakOnline(text, useLang); /* automatic voice, no warning */
+}
+const translateCache = {};
+async function speakBoth(taText, enText) {
+  if (voiceLang === "ta") return speak(taText, "ta");
+  if (voiceLang === "en") return speak(enText, "en");
+  const key = voiceLang + "|" + enText;
+  if (translateCache[key]) return speak(translateCache[key], voiceLang);
+  try {
+    const r = await safeFetch("https://api.mymemory.translated.net/get?q=" + encodeURIComponent(String(enText).slice(0, 450)) + "&langpair=en|" + voiceLang, undefined, 4500);
+    const t = r && r.responseData && r.responseData.translatedText;
+    if (t && !/INVALID|QUERY LENGTH/i.test(t)) { translateCache[key] = t; return speak(t, voiceLang); }
+  } catch {}
+  speak(enText, voiceLang);
+}
 
 /* ---------- backend (Netlify Functions + Blobs) with local fallback ---------- */
 let sessionToken = sessionStorage.getItem("kannThunai.token") || "";
@@ -381,10 +417,11 @@ document.addEventListener("keydown", (e) => {
 });
 
 /* ---------- top toggles ---------- */
-function syncLangBtn() { $("langToggle").textContent = "Voice: " + (voiceLang === "ta" ? "Tamil" : "English"); }
-$("langToggle").addEventListener("click", () => {
-  voiceLang = voiceLang === "ta" ? "en" : "ta"; store.set("voiceLang", voiceLang); syncLangBtn();
-  speakBoth("குரல் மொழி தமிழ்.", "Voice language is English now.");
+function syncLangBtn() { const el = $("langToggle"); if (el) el.value = voiceLang; }
+$("langToggle").addEventListener("change", (e) => {
+  voiceLang = LANGS[e.target.value] ? e.target.value : "ta"; store.set("voiceLang", voiceLang); syncLangBtn();
+  toast(LANGS[voiceLang].name + " selected — voice ready.");
+  speak(LANGS[voiceLang].ready, voiceLang);
 });
 syncLangBtn();
 $("largeTextToggle").addEventListener("click", (e) => {
@@ -1592,12 +1629,11 @@ $("sosBtn").addEventListener("click", async () => {
   const family = familyWithWhatsApp();
   if (!family) { promptAddWhatsAppNumber(); return; }
   sosSending = true;
-  const win = preOpenWhatsApp(); /* same touch: WhatsApp opens directly */
   const btn = $("sosBtn");
   btn.classList.add("counting");
-  btn.innerHTML = "SOS<span>Opening WhatsApp…</span>";
-  $("sosStatus").textContent = "🆘 SOS touched. Getting live location — WhatsApp is opening…";
-  speakBoth(TAMIL.sosSent, "SOS. Opening WhatsApp with your live location.");
+  btn.innerHTML = "SOS<span>Sending alert…</span>";
+  $("sosStatus").textContent = "🆘 SOS touched. Saving admin alert and getting live location — SMS will open, WhatsApp button will be ready…";
+  speakBoth(TAMIL.sosSent, "SOS. Alert saved. Opening SMS with your live location. WhatsApp button is ready below.");
   if (navigator.vibrate) navigator.vibrate([300, 120, 300]);
   const loc = await requestLocation({ quiet: true });
   const text = "🚨 SOS from Kann Thunai AI: I need help. Please call me immediately." +
@@ -1607,13 +1643,13 @@ $("sosBtn").addEventListener("click", async () => {
   sendToAdmin("family-alert", text, { location: loc });
   const box = $("shareLinks"); if (box) { box.innerHTML = shareLinksHtml(family, text); bindCallMissing(); }
   $("sosStatus").textContent = loc
-    ? `🚨 WhatsApp opened for ${family.name} with your live location. Press Send in WhatsApp. Alert saved for admin.`
-    : `🚨 WhatsApp opened for ${family.name}. Enable location permission for live GPS. Alert saved for admin.`;
-  addAlert("SOS alert", loc ? `Live location → ${family.name} on WhatsApp` : `Alert → ${family.name} on WhatsApp`, "pink");
+    ? `🚨 SMS opened for ${family.name} with your live location — press Send. WhatsApp button is ready below. Alert saved for admin.`
+    : `🚨 SMS opened for ${family.name} — press Send. WhatsApp button is ready below. Enable location for live GPS. Alert saved for admin.`;
+  addAlert("SOS alert", loc ? `Live location → ${family.name} by SMS + WhatsApp` : `Alert → ${family.name} by SMS + WhatsApp`, "pink");
   btn.classList.remove("counting");
-  btn.innerHTML = "SOS<span>One touch — WhatsApp alert</span>";
+  btn.innerHTML = "SOS<span>One touch — SMS + WhatsApp alert</span>";
   sosSending = false;
-  goWhatsApp(win, family, text); /* direct WhatsApp, no side message */
+  window.location.href = `sms:+${cleanPhone(family.phone)}?&body=${encodeURIComponent(text)}`; /* SMS first; WhatsApp button stays ready in share links */
 });
 /* fall + check-in */
 $("fallTestBtn").addEventListener("click", async () => {
@@ -1664,7 +1700,7 @@ function speechRecognition() {
 function listenOnce(onText, statusEl) {
   const rec = speechRecognition();
   if (!rec) { if (statusEl) statusEl.textContent = "Voice typing needs Chrome. Typing works everywhere — type below."; return null; }
-  rec.lang = voiceLang === "ta" ? "ta-IN" : "en-IN";
+  rec.lang = (LANGS[voiceLang] || LANGS.ta).bcp;
   rec.interimResults = true;
   rec.onresult = (e) => {
     const text = Array.from(e.results).map((r) => r[0].transcript).join(" ");
@@ -2088,8 +2124,8 @@ function shareLinksHtml(family, text) {
   const phone = cleanPhone(family.phone);
   const wa = `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
   const sms = `sms:+${phone}?&body=${encodeURIComponent(text)}`;
-  return `<a class="btn btn-gold" href="${wa}" target="_blank" rel="noopener">💬 WhatsApp ${esc(family.name)}</a>
-          <a class="btn btn-glass" href="${sms}">✉ SMS ${esc(family.name)}</a>
+  return `<a class="btn btn-gold" href="${sms}">✉ SMS ${esc(family.name)}</a>
+          <a class="btn btn-glass" href="${wa}" target="_blank" rel="noopener">💬 WhatsApp ${esc(family.name)}</a>
           ${callLinkHtml(family.name, family.phone, "btn btn-glass", "family")}`;
 }
 function openShareIntents(family, text, preOpenedWin) {
@@ -2134,11 +2170,10 @@ setInterval(() => {
 async function helpOneTap() {
   const family = familyWithWhatsApp();
   if (!family) { promptAddWhatsAppNumber(); return; }
-  const win = preOpenWhatsApp(); /* same tap: WhatsApp tab opens now */
   const status = $("helpStatus");
-  if (status) status.textContent = "🆘 HELP pressed. Getting live location — WhatsApp is opening…";
+  if (status) status.textContent = "🆘 HELP pressed. Saving admin alert, getting live location — SMS will open, WhatsApp button will be ready…";
   speakBoth("உதவி கேட்கப்பட்டது. வாட்ஸ்அப்பில் இருப்பிடம் அனுப்புகிறேன்.",
-    "Help requested. Opening WhatsApp with your live location.");
+    "Help requested. Alert saved. Opening SMS with your live location. WhatsApp button is ready.");
   if (navigator.vibrate) navigator.vibrate([220, 90, 220]);
   const loc = await requestLocation({ quiet: true });
   const text = `🆘 HELP from Kann Thunai AI: I need help now. Please call me immediately.` +
@@ -2148,10 +2183,10 @@ async function helpOneTap() {
   if ($("alertMessage")) $("alertMessage").value = text;
   const box = $("shareLinks"); if (box) { box.innerHTML = shareLinksHtml(family, text); bindCallMissing(); }
   if (status) status.textContent = loc
-    ? `🆘 WhatsApp opened for ${family.name} with your live location. Press Send in WhatsApp. Alert saved for admin.`
-    : `🆘 WhatsApp opened for ${family.name}. Enable location permission for live GPS. Alert saved for admin.`;
-  addAlert("HELP one-tap used", loc ? `Live location → ${family.name} on WhatsApp` : `Alert → ${family.name} on WhatsApp, location off`, "pink");
-  goWhatsApp(win, family, text); /* direct to WhatsApp, no second press, no side toast */
+    ? `🆘 SMS opened for ${family.name} with your live location — press Send. WhatsApp button is ready below. Alert saved for admin.`
+    : `🆘 SMS opened for ${family.name} — press Send. WhatsApp button is ready below. Enable location for live GPS. Alert saved for admin.`;
+  addAlert("HELP one-tap used", loc ? `Live location → ${family.name} by SMS + WhatsApp` : `Alert → ${family.name} by SMS + WhatsApp, location off`, "pink");
+  window.location.href = `sms:+${cleanPhone(family.phone)}?&body=${encodeURIComponent(text)}`; /* SMS first (works offline); WhatsApp button ready in share links */
 }
 $$("[data-help-onetap]").forEach((b) => b.addEventListener("click", helpOneTap));
 
@@ -2731,4 +2766,38 @@ setInterval(updateRealStats, 3000);
     breath.textContent = phases[phase];
     heart.textContent = String(70 + Math.round(Math.sin(Date.now() / 9000) * 4 + Math.random() * 3));
   }, reduced ? 8000 : 4000);
+})();
+
+/* ---------- Smart Tools: signal, currency, bus, fall, face, indoor, glass ---------- */
+(function smartTools(){
+  const out=(id,t)=>{const e=$(id); if(e)e.textContent=t;};
+  const say=(ta,en)=>{try{speakBoth(ta,en)}catch(e){}};
+  function imgFrom(input){return new Promise((res,rej)=>{const f=input&&input.files&&input.files[0]; if(!f)return rej(new Error("Photo choose pannunga")); const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=URL.createObjectURL(f);});}
+  async function pixels(input){const img=await imgFrom(input); const c=document.createElement("canvas"); c.width=120;c.height=120; const x=c.getContext("2d"); x.drawImage(img,0,0,120,120); return x.getImageData(0,0,120,120).data;}
+  const sig=$("signalBtn"); if(sig)sig.addEventListener("click",async()=>{try{out("signalResult","Checking signal colour…"); const d=await pixels($("signalFile")); let r=0,g=0,y=0; for(let i=0;i<d.length;i+=4){const R=d[i],G=d[i+1],B=d[i+2]; if(R>150&&G<110&&B<110)r++; if(G>130&&R<140&&B<140)g++; if(R>170&&G>140&&B<110)y++;} const m=Math.max(r,g,y); let ta,en; if(m<20){ta="Signal theriyala. Photo clear ah edukka sollunga.";en="Signal not clear. Take a clearer photo.";} else if(m===r){ta="Sivappu signal. Nillunga, road cross pannaadhinga.";en="Red signal. Stop, do not cross.";} else if(m===g){ta="Pachai signal. Paathu safe ah cross pannunga.";en="Green signal. Cross carefully.";} else {ta="Manjal signal. Wait pannunga.";en="Yellow signal. Wait.";} out("signalResult",en); say(ta,en); toast(en);}catch(e){out("signalResult",e.message); toast(e.message);}});
+  async function ocr(input){const f=input&&input.files&&input.files[0]; if(!f)throw new Error("Photo choose pannunga"); const ok=await ensureLibrary("Tesseract"); if(!ok||!window.Tesseract)throw new Error("OCR load aagala, internet check pannunga"); const r=await Tesseract.recognize(f,"eng"); return (r.data&&r.data.text||"").trim();}
+  const money=$("moneySmartBtn"); if(money)money.addEventListener("click",async()=>{try{out("moneyResult","Reading note…"); const t=await ocr($("moneyFile")); const vals=[500,200,100,50,20,10].filter(v=>new RegExp("\\b"+v+"\\b").test(t)); const en=vals.length?("This looks like "+vals[0]+" rupees note."):"Note value clear ah theriyala. Clear photo edukka sollunga."; const ta=vals.length?("Idhu "+vals[0]+" rubaai note maari theriyudhu."):"Note value clear ah theriyala."; out("moneyResult",en+(t?" OCR: "+t.slice(0,80):"")); say(ta,en);}catch(e){out("moneyResult",e.message);}});
+  const bus=$("busBtn"); if(bus)bus.addEventListener("click",async()=>{try{out("busSmartResult","Reading bus board…"); const t=await ocr($("busFile")); const en=t?("Bus board: "+t.replace(/\s+/g," ").slice(0,160)):"Bus board clear ah theriyala."; out("busSmartResult",en); say(en,en);}catch(e){out("busSmartResult",e.message);}});
+  let fallOn=false,lastFall=0;
+  function fallAlert(){const now=Date.now(); if(now-lastFall<8000)return; lastFall=now; const en="Fall detected. Are you okay? HELP button press pannunga family alert-ku."; out("fallResult",en); say("Keezha vizhundhuteenga pola. Neenga okay va? Help button azhuthunga.",en); if(navigator.vibrate)navigator.vibrate([300,150,300]); toast("🚨 Fall alert");}
+  function onMotion(e){if(!fallOn)return; const a=e.accelerationIncludingGravity; if(!a)return; const m=Math.sqrt((a.x||0)**2+(a.y||0)**2+(a.z||0)**2); if(m>28||m<2)fallAlert();}
+  const fs=$("fallStartBtn"); if(fs)fs.addEventListener("click",async()=>{try{if(window.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission==="function")await DeviceMotionEvent.requestPermission(); fallOn=true; window.addEventListener("devicemotion",onMotion); out("fallResult","Fall watch ON. Phone pocket-la veinga."); say("Fall watch on aayiduchu.","Fall watch is on.");}catch(e){out("fallResult","Motion permission venum.");}});
+  const fst=$("fallStopBtn"); if(fst)fst.addEventListener("click",()=>{fallOn=false; window.removeEventListener("devicemotion",onMotion); out("fallResult","Fall watch OFF.");});
+  const ft=$("fallSmartTestBtn"); if(ft)ft.addEventListener("click",fallAlert);
+  async function fingerprint(input){const d=await pixels(input); const fp=[]; for(let i=0;i<d.length;i+=1600)fp.push(Math.round((d[i]+d[i+1]+d[i+2])/3)); return fp;}
+  const fsave=$("faceSaveBtn"); if(fsave)fsave.addEventListener("click",async()=>{try{const name=($("faceName").value||"Family").trim(); const fp=await fingerprint($("faceFile")); const all=store.get("familyFaces",[]); all.push({name,fp}); store.set("familyFaces",all); out("faceResult",name+" face saved on this device ✓"); say(name+" face save aayiduchu.",name+" face saved.");}catch(e){out("faceResult",e.message);}});
+  const fmatch=$("faceMatchBtn"); if(fmatch)fmatch.addEventListener("click",async()=>{try{const all=store.get("familyFaces",[]); if(!all.length){out("faceResult","First family face save pannunga.");return;} const fp=await fingerprint($("faceFile")); let best=null,bd=1e9; all.forEach(p=>{let s=0; fp.forEach((v,i)=>s+=Math.abs(v-(p.fp[i]||0))); if(s<bd){bd=s;best=p;}}); const en="Closest saved family member: "+best.name; out("faceResult",en); say("Idhu "+best.name+" maari theriyudhu.",en);}catch(e){out("faceResult",e.message);}});
+  const routes={"Hospital Reception to Pharmacy":["Reception-la irundhu straight 20 steps","Left turn, lift pakkam poonga","Pharmacy counter munnaadi iruku"],"College Gate to Office":["Gate-la irundhu straight poonga","Main building steps yerunga","Right side office room"],"Mall Entrance to Lift":["Entrance-la straight 30 steps","Food court left-la vidunga","Lift munnaadi iruku"],"Bus Stand to Ticket Counter":["Entrance-la right turn","Queue sound follow pannunga","Ticket counter munnaadi iruku"]};
+  let indoorSteps=[],indoorIdx=0;
+  const ib=$("indoorBtn"); if(ib)ib.addEventListener("click",()=>{indoorSteps=routes[$("indoorPlace").value]||[]; indoorIdx=0; const s=indoorSteps[0]||""; out("indoorResult","Step 1: "+s); say(s,s);});
+  const inx=$("indoorNextBtn"); if(inx)inx.addEventListener("click",()=>{if(!indoorSteps.length){out("indoorResult","First Start Indoor Guide press pannunga.");return;} indoorIdx=Math.min(indoorIdx+1,indoorSteps.length-1); const s=indoorSteps[indoorIdx]; out("indoorResult","Step "+(indoorIdx+1)+": "+s); say(s,s);});
+  const glass=$("glassBtn"); if(glass)glass.addEventListener("click",()=>{document.body.classList.toggle("large-text"); const en="Smart Glass mode ON. Voice command use pannunga: signal, bus, help, route."; out("glassResult",en); say("Smart glass mode on. Signal, bus, help, route nu sollunga.",en);});
+  const gv=$("glassVoiceBtn"); if(gv)gv.addEventListener("click",()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR){out("glassResult","Voice command indha browser-la illa. Chrome use pannunga.");return;} const r=new SR(); r.lang="en-IN"; r.onresult=e=>{const t=e.results[0][0].transcript.toLowerCase(); out("glassResult","Heard: "+t); if(t.includes("help")){const b=document.querySelector("[data-help-onetap]"); if(b)b.click();} else if(t.includes("route"))gotoPage("route"); else if(t.includes("bus")||t.includes("signal")||t.includes("money"))gotoPage("smart"); else say(t,t);}; r.onerror=()=>out("glassResult","Voice clear ah kekkala, again try pannunga."); r.start(); out("glassResult","Listening… signal / bus / help / route sollunga");});
+
+  /* Colour Match / Expiry / Crowd / Voice Banking (server parity) */
+  const colBtn=$("colourMatchBtn"); if(colBtn)colBtn.addEventListener("click",async()=>{try{out("colourResult","Checking colour…"); const d=await pixels($("colourFile")); let R=0,G=0,B=0,n=0; for(let i=0;i<d.length;i+=16){R+=d[i];G+=d[i+1];B+=d[i+2];n++;} R/=n;G/=n;B/=n; const mx=Math.max(R,G,B),mn=Math.min(R,G,B); let name="mixed colours"; if(mx<45)name="black / very dark"; else if(mn>200)name="white / very light"; else if(mx-mn<28)name="grey"; else if(R===mx&&G>150)name="yellow / gold"; else if(R===mx)name="red / maroon"; else if(G===mx)name="green"; else name="blue / purple"; const en="Main colour looks like "+name+"."; out("colourResult",en); say(en,en);}catch(e){out("colourResult",e.message);}});
+  const expBtn=$("expiryCheckBtn"); if(expBtn)expBtn.addEventListener("click",async()=>{try{out("expiryResult","Reading expiry date…"); const t=await ocr($("expiryFile")); const m=t.match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/)||t.match(/(\d{1,2})[\/\-.](\d{2,4})/); let en; if(m&&m.length===4){const y=+m[3]<100?2000+ +m[3]:+m[3]; const d=new Date(y,+m[2]-1,+m[1]); en=isNaN(d)?("Date read: "+m[0]):(d<new Date()?"Warning: expiry date "+m[0]+" has passed. Do not use.":"Expiry date "+m[0]+" — still valid.");} else if(m){en="Expiry month read: "+m[0]+". Check the full date on the packet.";} else en="Expiry date not clear. Take a closer photo of the date."; out("expiryResult",en+(t?" OCR: "+t.slice(0,80):"")); say(en,en);}catch(e){out("expiryResult",e.message);}});
+  const crBtn=$("crowdCheckBtn"); if(crBtn)crBtn.addEventListener("click",async()=>{try{out("crowdResult","Checking crowd…"); const d=await pixels($("crowdFile")); let edges=0; for(let i=0;i<d.length-16;i+=16){if(Math.abs(d[i]-d[i+16])>42)edges++;} const en=edges>900?"Busy area ahead — many shapes and movement. Walk slowly, use your cane, or press HELP.":edges>420?"Moderate crowd ahead. Walk slowly and listen.":"Calm area ahead. You can walk carefully."; out("crowdResult",en); say(en,en); if(navigator.vibrate&&edges>900)navigator.vibrate([200,100,200]);}catch(e){out("crowdResult",e.message);}});
+  const bkBtn=$("bankGuideBtn"); if(bkBtn)bkBtn.addEventListener("click",()=>{const en="Voice banking help. For balance, use your bank missed-call number or passbook. For UPI, open your UPI app, check the name before paying, and enter PIN only on the bank screen. At ATM, cover the keypad and take your card back. Never share OTP or PIN with anyone — bank staff will never ask. For fraud, call 1930 immediately."; out("bankResult",en); say(en,en);});
+  const pc=$("permCameraBtn"); if(pc)pc.addEventListener("click",async()=>{try{const st=await navigator.mediaDevices.getUserMedia({video:true}); st.getTracks().forEach(t=>t.stop()); toast("Camera permission allowed ✓"); say("Camera permission kedachiduchu.","Camera permission allowed.");}catch(e){toast("Camera blocked — enable Camera in browser site settings, or use Take Photo in tools.");}});
 })();
