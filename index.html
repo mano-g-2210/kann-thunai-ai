@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kann Thunai AI — கண் துணை | A Tamil Voice Eye</title>
+<meta name="description" content="Kann Thunai AI: AI-powered accessibility and navigation assistant. Obstacle eye, text reader, object finder, accessible Tamil voice routes, family SOS alerts, sign support and medicine care.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Thambi+2:wght@500;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,900&family=Space+Grotesk:wght@400;500;700&family=Noto+Sans+Tamil:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="icon" type="image/jpeg" href="images/logo.jpg">
+<link rel="apple-touch-icon" href="images/logo.jpg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div id="cursorGlow" aria-hidden="true"></div>
+<canvas id="auroraCanvas" aria-hidden="true"></canvas>
+<canvas id="glitterCanvas" aria-hidden="true"></canvas>
+<canvas id="lightningCanvas" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- ============ OPENING INTRO · 5 SECONDS ============ -->
+<section id="arrival" class="view active" aria-label="Opening introduction">
+  <div class="arrival-rings" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="intro-rays" aria-hidden="true"></div>
+  <div class="intro-burst" aria-hidden="true"></div>
+  <div id="introParticles" aria-hidden="true"></div>
+  <img class="intro-logo" src="images/logo.jpg" alt="Kann Thunai AI logo">
+  <div class="intro-eye" aria-hidden="true"><span class="lid lid-top"></span><span class="intro-iris"></span><span class="lid lid-bot"></span></div>
+  <p class="arrival-kicker">SRIT INNOVATHON 2026 · SOCIAL IMPACT &amp; SUSTAINABILITY · PROBLEM 35</p>
+  <h1 class="arrival-title" aria-label="Kann Thunai AI">
+    <span class="word w1"><span class="ltr" style="--i:0">K</span><span class="ltr" style="--i:1">A</span><span class="ltr" style="--i:2">N</span><span class="ltr" style="--i:3">N</span></span><span class="word w2 outline"><span class="ltr" style="--i:4">T</span><span class="ltr" style="--i:5">H</span><span class="ltr" style="--i:6">U</span><span class="ltr" style="--i:7">N</span><span class="ltr" style="--i:8">A</span><span class="ltr" style="--i:9">I</span></span><span class="word w3 gold"><span class="ltr" style="--i:10">A</span><span class="ltr" style="--i:11">I</span></span>
+  </h1>
+  <p class="arrival-tamil" lang="ta">கண் துணை</p>
+  <blockquote class="tamil-quote" lang="ta">“கண் இல்லாதவருக்கும் உலகம் ஒளிரட்டும்;<br>ஒரு குரல் துணையாக என்றும் நிற்கட்டும்.”</blockquote>
+  <p class="arrival-quote" id="arrivalQuote">“May the world shine even for those who cannot see — and may one voice always stand beside them.”</p>
+  <div class="arrival-chips" aria-hidden="true">
+    <span class="chip c-coral">👁 Obstacle Eye</span><span class="chip c-gold">🗣 Tamil Voice</span>
+    <span class="chip c-mint">🧭 Tamil Routes</span><span class="chip c-pink">🆘 Family Alert</span>
+    <span class="chip c-lime">🤟 Sign Support</span><span class="chip c-amber">💊 Medicine Song</span>
+  </div>
+  <div class="intro-progress" aria-hidden="true"><i id="introBar"></i></div>
+  <p class="intro-count" id="introCount" aria-live="polite">Opening in 5 seconds…</p>
+  <div class="arrival-actions">
+    <button id="enterBtn" class="btn btn-hero magnetic" type="button">Enter Kann Thunai <span aria-hidden="true">→</span></button>
+    <button id="arrivalVoiceBtn" class="btn btn-glass magnetic" type="button">🔊 Hear the Tamil quote</button>
+  </div>
+  <button id="skipArrival" class="skip-arrival" type="button">Skip intro</button>
+</section>
+
+<!-- ============ ADMIN LOGIN ============ -->
+<section id="loginView" class="view" aria-label="Admin login">
+  <div class="login-grid">
+    <div class="login-art">
+      <div class="iris-stage">
+        <canvas id="eyeCanvas" width="560" height="560" aria-label="Animated 3D eye orb that follows your cursor" role="img"></canvas>
+        <div class="iris-lock" aria-hidden="true"><span class="iris-ring r1"></span><span class="iris-ring r2"></span><span class="iris-ring r3"></span><span class="iris-light"></span></div>
+        <div id="unlockBurst" class="unlock-burst" aria-hidden="true"></div>
+      </div>
+      <div class="orbit-chip oc1">Obstacle Alert</div>
+      <div class="orbit-chip oc2">Tamil Voice</div>
+      <div class="orbit-chip oc3">Family SOS</div>
+      <p class="login-art-quote">The eye that watches<br><em>with love.</em></p>
+      <p class="login-tamil" lang="ta">அன்போடு பார்க்கும் கண்</p>
+    </div>
+    <form id="loginForm" class="login-card tilt" autocomplete="off">
+      <p class="eyebrow">KANN THUNAI AI · ADMIN ONLY</p>
+      <h2>Admin<br><span class="grad-text">Login</span></h2>
+      <label for="loginUser">Admin ID</label>
+      <input id="loginUser" type="text" placeholder="Enter admin ID" required aria-required="true">
+      <label for="loginPass">Password</label>
+      <div class="pass-row">
+        <input id="loginPass" type="password" placeholder="Enter password" required aria-required="true">
+        <button id="togglePass" type="button" aria-label="Show or hide password">👁</button>
+      </div>
+      <div class="iris-meter" aria-hidden="true"><i id="irisMeterBar"></i></div>
+      <p id="irisMeterText" class="iris-meter-text" aria-live="polite">👁 The iris is closed — start typing, watch it open</p>
+      <p id="loginError" class="error" role="alert" aria-live="polite"></p>
+      <button class="btn btn-hero btn-full magnetic" type="submit">Open Admin Dashboard →</button>
+      <button id="loginVoiceBtn" class="btn btn-glass btn-full" type="button">🔊 Voice guide for login</button>
+      <button id="backHomeBtn" class="btn btn-glass btn-full" type="button">← Back to Home</button>
+      <p class="login-foot">Every login is recorded in the database · real-time admin inbox inside</p>
+    </form>
+  </div>
+</section>
+
+<!-- ============ APP ============ -->
+<div id="appView" class="view">
+  <header class="topbar">
+    <button id="brandBtn" class="brand" type="button" aria-label="Kann Thunai AI home">
+      <img class="brand-logo" src="images/logo.jpg" alt="" aria-hidden="true">
+      <span>KANN THUNAI <b>AI</b><small lang="ta">கண் துணை</small></span>
+    </button>
+    <nav class="topnav" aria-label="Main sections">
+      <button type="button" data-nav="home" class="nav-btn active">🏠 Home</button>
+      <button type="button" data-nav="dashboard" class="nav-btn">🛡 Admin</button>
+      <button type="button" data-nav="obstacle" class="nav-btn">👁 Obstacle Eye</button>
+      <button type="button" data-nav="reader" class="nav-btn">📖 Text Reader</button>
+      <button type="button" data-nav="finder" class="nav-btn">🔎 Object Finder</button>
+      <button type="button" data-nav="things" class="nav-btn">🎒 Find My Things</button>
+      <button type="button" data-nav="route" class="nav-btn">🧭 Route</button>
+      <button type="button" data-nav="family" class="nav-btn">❤ Family &amp; SOS</button>
+      <button type="button" data-nav="sign" class="nav-btn">🤟 Sign &amp; Elderly</button>
+      <button type="button" data-nav="ask" class="nav-btn">💬 Ask AI</button>
+      <button type="button" data-nav="message" class="nav-btn">✉ Message</button>
+    </nav>
+    <div class="top-actions">
+      <button id="langToggle" type="button" class="chip-btn" aria-label="Toggle voice language">Voice: Tamil</button>
+      <button id="largeTextToggle" type="button" class="chip-btn" aria-pressed="false">A+ Large</button>
+      <button id="contrastToggle" type="button" class="chip-btn" aria-pressed="false">Contrast</button>
+      <button id="adminOpenBtn" type="button" class="chip-btn">🛡 Admin Login</button>
+      <button id="logoutBtn" type="button" class="chip-btn danger" style="display:none">Logout</button>
+    </div>
+  </header>
+  <div class="scroll-progress" aria-hidden="true"><i id="scrollBar"></i></div>
+  <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marqueeTrack"></div></div>
+
+  <main id="main">
+  <!-- ===== PATIENT HOME (opens directly after intro) ===== -->
+  <section id="page-home" class="page active" aria-label="Kann Thunai AI home">
+    <div class="hero">
+      <div class="hero-copy">
+        <img class="home-logo reveal" src="images/logo.jpg" alt="Kann Thunai AI logo">
+        <p class="eyebrow reveal">KANN THUNAI AI · YOUR VOICE EYE</p>
+        <h2 class="hero-title reveal">Eyes that<br><span class="outline-light">speak.</span><br>Hands that <em>care.</em></h2>
+        <p class="hero-sub reveal">Camera sees. Tamil voice guides. Family stays close.</p>
+        <div class="hero-actions reveal">
+          <button class="btn btn-help magnetic" type="button" data-help-onetap>🆘 HELP — One Tap Location to Family</button>
+          <button class="btn btn-hero magnetic" type="button" data-goto="obstacle">👁 Open Camera Eye</button>
+        </div>
+        <div class="location-panel reveal">
+          <div><b>📍 Live Location</b><p class="loc-status" aria-live="polite">Press Allow Location — Kann Thunai will find and watch your live position.</p></div>
+          <div class="btn-row">
+            <button class="btn btn-gold" type="button" data-allow-location>Allow Location</button>
+            <button class="btn btn-glass" type="button" data-share-location>Share Location</button>
+          </div>
+        </div>
+      </div>
+      <div class="hero-eye tilt">
+        <span class="pulse-ring pr1" aria-hidden="true"></span><span class="pulse-ring pr2" aria-hidden="true"></span><span class="pulse-ring pr3" aria-hidden="true"></span>
+        <canvas id="homeEyeCanvas" width="600" height="600" aria-label="3D eye orb animation" role="img"></canvas>
+        <div class="float-chip fc1">👁 Obstacle Eye</div>
+        <div class="float-chip fc2">🧭 Tamil Route</div>
+        <div class="float-chip fc3">💊 Medicine Song</div>
+        <div class="float-chip fc4">🆘 Family Alert</div>
+      </div>
+    </div>
+    <div class="home-tools reveal" aria-label="All tools">
+      <button class="home-tile ht-maroon" type="button" data-goto="obstacle">👁<b>Obstacle Eye</b><small>Camera + Tamil voice</small></button>
+      <button class="home-tile ht-gold" type="button" data-goto="reader">📖<b>Text Reader</b><small>Read any text aloud</small></button>
+      <button class="home-tile ht-emerald" type="button" data-goto="route">🧭<b>Route</b><small>Straight · left · right</small></button>
+      <button class="home-tile ht-maroon" type="button" data-goto="family">❤<b>Family &amp; SOS</b><small>One-touch help</small></button>
+      <button class="home-tile ht-gold" type="button" data-goto="ask">💬<b>Ask AI</b><small>Ask anything</small></button>
+      <button class="home-tile ht-emerald" type="button" data-goto="finder">🔎<b>Object Finder</b><small>Find objects by camera</small></button>
+      <button class="home-tile ht-maroon" type="button" data-goto="things">🎒<b>Find My Things</b><small>Remember places</small></button>
+      <button class="home-tile ht-gold" type="button" data-goto="sign">🤟<b>Sign &amp; Elderly</b><small>Care tools</small></button>
+    </div>
+  </section>
+
+  <!-- ===== ADMIN DASHBOARD (SEPARATE) ===== -->
+  <section id="page-dashboard" class="page" aria-label="Admin dashboard">
+    <div class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow reveal">ADMIN DASHBOARD · SEPARATE CONTROL CENTRE · LIVE</p>
+        <h2 class="hero-title reveal">Eyes that<br><span class="outline-light">speak.</span><br>Hands that <em>care.</em></h2>
+        <p class="hero-sub reveal">Live alerts and messages.</p>
+        <div class="hero-actions reveal">
+          <button class="btn btn-help magnetic" type="button" data-help-onetap>🆘 HELP — One Tap Location to Family</button>
+          <button id="heroVoiceBtn" class="btn btn-glass magnetic" type="button">🔊 Hear introduction</button>
+        </div>
+        <div class="hero-clock reveal"><b id="liveClock">--:--</b><span id="liveDate">Today</span><small>Status: <strong class="ok">● Live &amp; listening</strong></small><small id="backendStatus">Backend: checking…</small></div>
+        <div class="location-panel reveal">
+          <div><b>📍 Live Location</b><p class="loc-status" aria-live="polite">Press Allow Location — Kann Thunai will find and watch your live position.</p></div>
+          <div class="btn-row">
+            <button class="btn btn-gold" type="button" data-allow-location>Allow Location</button>
+            <button class="btn btn-glass" type="button" data-share-location>Share Location</button>
+            <a class="btn btn-glass loc-maps-link" href="https://www.google.com/maps" target="_blank" rel="noopener">Open Map ↗</a>
+          </div>
+        </div>
+      </div>
+      <div class="hero-eye tilt">
+        <span class="pulse-ring pr1" aria-hidden="true"></span><span class="pulse-ring pr2" aria-hidden="true"></span><span class="pulse-ring pr3" aria-hidden="true"></span>
+        <canvas id="heroEyeCanvas" width="600" height="600" aria-label="3D eye orb animation" role="img"></canvas>
+        <div class="float-chip fc1">👁 Obstacle · 1.8 m</div>
+        <div class="float-chip fc2">📍 Live Location</div>
+        <div class="float-chip fc3">💊 Medicine Song</div>
+        <div class="float-chip fc4">🆘 Family Alert</div>
+      </div>
+    </div>
+
+    <div class="patient-live reveal" aria-label="Patient live companion animation">
+      <div class="pl-breath" aria-hidden="true"><span class="pl-orb"></span><span class="pl-orb-ring"></span></div>
+      <div class="pl-copy"><b>Patient Live Companion</b><small id="breathText">Breathing with you… inhale</small></div>
+      <svg class="pl-ecg" viewBox="0 0 320 60" aria-hidden="true"><path class="ecg-base" d="M0 30 H70 L86 30 L96 8 L110 52 L120 30 H190 L206 30 L216 8 L230 52 L240 30 H320"/><path class="ecg-run" d="M0 30 H70 L86 30 L96 8 L110 52 L120 30 H190 L206 30 L216 8 L230 52 L240 30 H320"/></svg>
+      <div class="pl-heart"><span class="pl-heart-icon" aria-hidden="true">❤</span><b id="heartRate">72</b><small>bpm · calm</small></div>
+      <svg class="pl-route" viewBox="0 0 340 54" aria-hidden="true"><path id="plRoutePath" class="route-path" d="M8 44 C70 8 130 50 190 22 S300 10 332 26"/><circle class="route-dot" r="6"><animateMotion dur="5s" repeatCount="indefinite" path="M8 44 C70 8 130 50 190 22 S300 10 332 26"/></circle><circle class="route-pin" cx="8" cy="44" r="5"/><circle class="route-pin end" cx="332" cy="26" r="5"/></svg>
+      <div class="pl-copy"><b>Safe route, live</b><small>Straight · left · right — spoken in Tamil</small></div>
+    </div>
+
+    <div class="live-strip reveal" aria-label="Live admin counts">
+      <article class="live-card lc-coral"><small>Messages in inbox</small><b id="liveMsgCount">0</b></article>
+      <article class="live-card lc-pink"><small>SOS + family alerts</small><b id="liveAlertCount">0</b></article>
+      <article class="live-card lc-mint"><small>Login records</small><b id="liveLoginCount">0</b></article>
+      <article class="live-card lc-gold"><small>Last refresh</small><b id="liveRefreshAt">—</b></article>
+      <button id="adminRefreshAllBtn" class="btn btn-hero" type="button">↻ Refresh everything live</button>
+    </div>
+
+    <div class="stat-grid reveal" id="statGrid">
+      <article class="stat-card sc-coral"><span class="stat-icon">📥</span><b id="realStatMessages">0</b><small>Real messages in admin inbox</small><i class="stat-bar"><u style="width:86%"></u></i></article>
+      <article class="stat-card sc-pink"><span class="stat-icon">🆘</span><b id="realStatAlerts">0</b><small>Real SOS + family alerts</small><i class="stat-bar"><u style="width:64%"></u></i></article>
+      <article class="stat-card sc-mint"><span class="stat-icon">🔐</span><b id="realStatLogins">0</b><small>Real login records</small><i class="stat-bar"><u style="width:98%"></u></i></article>
+      <article class="stat-card sc-gold"><span class="stat-icon">❤</span><b id="realStatFamily">0</b><small>Family members saved</small><i class="stat-bar"><u style="width:42%"></u></i></article>
+      <article class="stat-card sc-lime"><span class="stat-icon">🎒</span><b id="realStatThings">0</b><small>Things remembered</small><i class="stat-bar"><u style="width:73%"></u></i></article>
+      <article class="stat-card sc-amber"><span class="stat-icon">💊</span><b id="realStatMedicines">0</b><small>Medicine reminders active</small><i class="stat-bar"><u style="width:58%"></u></i></article>
+    </div>
+
+    <h3 class="section-title reveal">Every tool. <em>Its own stage.</em></h3>
+    <div class="feature-grid" id="featureGrid"></div>
+
+    <div class="chart-grid">
+      <article class="panel tilt reveal">
+        <header><h3>Real activity this week</h3><span class="stamp st-coral">LIVE</span></header>
+        <canvas id="usageChart" width="640" height="300" aria-label="Bar chart of weekly voice guidance" role="img"></canvas>
+        <div class="btn-row">
+          <button id="chartVoiceBtn" class="btn btn-small btn-gold" type="button">🔊 Read chart aloud</button>
+          <button id="chartRefreshBtn" class="btn btn-small btn-glass" type="button">Refresh data</button>
+        </div>
+      </article>
+      <article class="panel tilt reveal">
+        <header><h3>Live companion data</h3><span class="stamp st-mint">REAL TIME</span></header>
+        <canvas id="donutChart" width="640" height="300" aria-label="Donut chart of user groups" role="img"></canvas>
+        <div class="btn-row"><button id="donutVoiceBtn" class="btn btn-small btn-gold" type="button">🔊 Read aloud</button></div>
+      </article>
+      <article class="panel tilt reveal">
+        <header><h3>Real safety alerts</h3><span class="stamp st-pink">TREND</span></header>
+        <canvas id="lineChart" width="640" height="300" aria-label="Line chart of safety alerts" role="img"></canvas>
+        <div class="btn-row"><button id="lineVoiceBtn" class="btn btn-small btn-gold" type="button">🔊 Read aloud</button></div>
+      </article>
+    </div>
+
+    <div class="dash-grid">
+      <article class="panel panel-wide reveal" id="inboxPanel">
+        <header><h3>📥 Admin Message Inbox — real time</h3>
+          <span class="head-actions"><span class="stamp st-gold" id="inboxCount">0</span>
+          <button id="inboxRefreshBtn" class="btn btn-small btn-gold" type="button">↻ Refresh inbox</button></span></header>
+        <p class="muted" id="inboxStatus" aria-live="polite">Messages, SOS alerts and feedback appear here for the admin.</p>
+        <ul id="inboxList" class="inbox-list"></ul>
+      </article>
+      <article class="panel reveal">
+        <header><h3>❤ Family Alerts</h3>
+          <span class="head-actions"><span class="stamp st-pink" id="familyAlertCount">0</span>
+          <button id="familyAlertRefreshBtn" class="btn btn-small btn-glass" type="button">↻ Refresh</button></span></header>
+        <p class="muted">SOS, help and location shares sent to family members, newest first.</p>
+        <ul id="familyAlertList" class="inbox-list compact"></ul>
+      </article>
+      <article class="panel reveal">
+        <header><h3>🔐 Login Records</h3>
+          <span class="head-actions"><span class="stamp st-coral" id="loginCount">0</span>
+          <button id="loginRefreshBtn" class="btn btn-small btn-glass" type="button">↻ Refresh</button></span></header>
+        <p class="muted" id="loginRecordsStatus" aria-live="polite">Only the logged-in admin can see who signed in.</p>
+        <ul id="loginRecordsList" class="log-list"></ul>
+      </article>
+      <article class="panel reveal">
+        <header><h3>Alert log</h3><button id="clearAlertsBtn" class="btn btn-small btn-glass" type="button">Clear</button></header>
+        <ul id="alertLog" class="log-list"></ul>
+      </article>
+      <article class="panel reveal">
+        <header><h3>Family &amp; protected users</h3><span class="stamp st-mint">LIVE</span></header>
+        <ul id="userList" class="people-list"></ul>
+      </article>
+      <article class="panel reveal">
+        <header><h3>Companion settings</h3><span class="stamp st-lime">WORKS LIVE</span></header>
+        <div id="settingsList"></div>
+        <button id="voiceTestBtn" class="btn btn-hero btn-full" type="button">🔊 Test Tamil girl voice</button>
+        <p id="voiceStatus" class="muted" aria-live="polite"></p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===== OBSTACLE EYE (SEPARATE) ===== -->
+  <section id="page-obstacle" class="page" aria-label="Obstacle eye camera">
+    <p class="eyebrow">OBSTACLE EYE · LIVE CAMERA + OBJECT DETECTION + LOCATION</p>
+    <h2 class="page-title">Point. <em>Listen.</em> Walk safely.</h2>
+    <div class="split">
+      <article class="panel camera-panel">
+        <div class="camera-frame">
+          <video id="cameraVideo" autoplay playsinline muted aria-label="Live camera preview"></video>
+          <div id="cameraPlaceholder" class="camera-placeholder"><span class="big-eye" aria-hidden="true">◉</span><b>Camera is resting</b><small>Start the camera — Kann Thunai detects obstacles and speaks direction and distance in Tamil.</small></div>
+          <canvas id="detectCanvas" class="detect-canvas" aria-hidden="true"></canvas>
+          <div id="distanceBadge" class="distance-badge">Nearest obstacle: —</div>
+          <div id="directionBadge" class="direction-badge">Direction: —</div>
+        </div>
+        <div class="btn-row">
+          <button id="startCameraBtn" class="btn btn-hero" type="button">📷 Start camera</button>
+          <button id="stopCameraBtn" class="btn btn-glass" type="button">Stop</button>
+          <button id="describeBtn" class="btn btn-gold" type="button">👁 Describe scene</button>
+          <button id="obstacleBtn" class="btn btn-danger" type="button">⚠ Obstacle check</button>
+        </div>
+        <p id="cameraStatus" class="muted" aria-live="polite">Camera permission is asked only when you press Start. Detection runs on this device.</p>
+        <ul id="detectList" class="detect-list" aria-label="Detected objects"></ul>
+        <div class="location-panel">
+          <div><b>📍 Location with Obstacle Eye</b><p class="loc-status" aria-live="polite">Allow location so obstacle alerts can carry your live position to family and admin.</p></div>
+          <div class="btn-row">
+            <button class="btn btn-gold" type="button" data-allow-location>Allow Location</button>
+            <button class="btn btn-glass" type="button" data-share-location>Share Location</button>
+          </div>
+        </div>
+      </article>
+      <div class="stack">
+        <article class="panel">
+          <header><h3>What Kann Thunai sees</h3><span class="stamp st-coral">VOICE READY</span></header>
+          <p id="sceneResult" class="result-text" aria-live="polite">Camera on → Describe scene.</p>
+          <div class="btn-row">
+            <button id="speakSceneBtn" class="btn btn-small btn-gold" type="button">🔊 Speak this</button>
+            <button id="busReadBtn" class="btn btn-small btn-glass" type="button">🚌 Read bus number</button>
+            <button id="faceBtn" class="btn btn-small btn-glass" type="button">🧑 Who is in front?</button>
+          </div>
+          <p id="busResult" class="result-text small" aria-live="polite">Route 34 / Cab 28.</p>
+        </article>
+        <article class="panel">
+          <header><h3>Family faces remembered</h3><span class="stamp st-lime">REMEMBERED</span></header>
+          <ul id="familyList" class="people-list"></ul>
+          <form id="familyForm" class="inline-form">
+            <input id="familyName" type="text" placeholder="Add family member name" aria-label="Family member name" required>
+            <input id="familyRelation" type="text" placeholder="Relation" aria-label="Relation" required>
+            <button class="btn btn-small btn-gold" type="submit">Add</button>
+          </form>
+        </article>
+        <article class="panel help-card">
+          <header><h3>Need help right now?</h3><span class="stamp st-pink">ONE TAP</span></header>
+          <p class="muted">One touch → WhatsApp location to family.</p>
+          <button class="btn btn-help btn-full" type="button" data-help-onetap>🆘 HELP — Share Location to Family</button>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TEXT READER (SEPARATE) ===== -->
+  <section id="page-reader" class="page" aria-label="Text reader">
+    <p class="eyebrow">TEXT READER · CAMERA + OCR · TAMIL + ENGLISH · LOCATION</p>
+    <h2 class="page-title">Every board. <em>Read aloud.</em></h2>
+    <div class="split">
+      <article class="panel camera-panel">
+        <header><h3>Reader camera</h3><span class="stamp st-gold">CAPTURE &amp; READ</span></header>
+        <div class="camera-frame small-frame">
+          <video id="readerVideo" autoplay playsinline muted aria-label="Reader camera preview"></video>
+          <div id="readerPlaceholder" class="camera-placeholder"><span class="big-eye" aria-hidden="true">📖</span><b>Point at any board</b><small>Bus board, medicine label, notice, exam paper — capture and hear it in Tamil voice.</small></div>
+        </div>
+        <div class="btn-row">
+          <button id="readerStartBtn" class="btn btn-hero" type="button">📷 Start reader camera</button>
+          <button id="readerCaptureBtn" class="btn btn-gold" type="button">📸 Capture &amp; read</button>
+          <button id="readerStopBtn" class="btn btn-glass" type="button">Stop</button>
+        </div>
+        <p id="readerCamStatus" class="muted" aria-live="polite">Camera permission is asked when you press Start.</p>
+        <div class="location-panel">
+          <div><b>📍 Reader location</b><p class="loc-status" aria-live="polite">Allow location to attach where this board was read.</p></div>
+          <div class="btn-row"><button class="btn btn-gold" type="button" data-allow-location>Allow Location</button>
+          <button class="btn btn-glass" type="button" data-share-location>Share Location</button></div>
+        </div>
+      </article>
+      <article class="panel">
+        <header><h3>Recognised text</h3><span class="stamp st-mint">TESSERACT OCR</span></header>
+        <div class="btn-row">
+          <label class="btn btn-hero file-label">📄 Upload board / medicine photo<input id="ocrUpload" type="file" accept="image/*" hidden></label>
+          <button id="ocrGuideBtn" class="btn btn-glass" type="button">🔊 How to read a board</button>
+        </div>
+        <img id="ocrPreview" class="ocr-preview" alt="Uploaded document preview" hidden>
+        <label for="ocrText">Text</label>
+        <textarea id="ocrText" rows="7" placeholder="Captured or uploaded board text will appear here. You can also type text and press Read aloud."></textarea>
+        <div class="btn-row">
+          <button id="ocrReadBtn" class="btn btn-gold" type="button">🔊 Read aloud</button>
+          <button id="ocrSummaryBtn" class="btn btn-glass" type="button">Summarise</button>
+          <button id="ocrCopyBtn" class="btn btn-glass" type="button">Copy text</button>
+          <button id="ocrSendAdminBtn" class="btn btn-glass" type="button">✉ Send to admin</button>
+        </div>
+        <p id="ocrStatus" class="muted" aria-live="polite">Upload or capture a photo and real OCR runs in your browser.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===== OBJECT FINDER (SEPARATE) ===== -->
+  <section id="page-finder" class="page" aria-label="Object finder">
+    <p class="eyebrow">OBJECT FINDER · CAMERA SEARCH + EVERYDAY TOOLS + LOCATION</p>
+    <h2 class="page-title">Name it. <em>Find it.</em></h2>
+    <div class="split">
+      <article class="panel camera-panel">
+        <header><h3>Finder camera</h3><span class="stamp st-coral">SEARCH BY NAME</span></header>
+        <div class="camera-frame small-frame">
+          <video id="finderVideo" autoplay playsinline muted aria-label="Object finder camera preview"></video>
+          <div id="finderPlaceholder" class="camera-placeholder"><span class="big-eye" aria-hidden="true">🔎</span><b>Search the room</b><small>Type what you lost — chair, bottle, bag, phone — start camera and Kann Thunai guides you by voice.</small></div>
+        </div>
+        <form id="finderForm" class="inline-form">
+          <input id="finderQuery" type="text" value="chair" placeholder="What should I find? e.g. bottle" aria-label="Object to find" required>
+          <button class="btn btn-hero" type="submit">🔎 Find it</button>
+        </form>
+        <div class="btn-row">
+          <button id="finderStartBtn" class="btn btn-gold" type="button">📷 Start finder camera</button>
+          <button id="finderStopBtn" class="btn btn-glass" type="button">Stop</button>
+          <button id="finderSpeakBtn" class="btn btn-glass" type="button">🔊 Speak result</button>
+        </div>
+        <p id="finderResult" class="result-text" aria-live="polite">Type an object, start the finder camera, and Kann Thunai searches the real room with live detection.</p>
+        <p id="finderStatus" class="muted" aria-live="polite"></p>
+        <div class="location-panel">
+          <div><b>📍 Finder location</b><p class="loc-status" aria-live="polite">Allow location to save where the object was found.</p></div>
+          <div class="btn-row"><button class="btn btn-gold" type="button" data-allow-location>Allow Location</button>
+          <button class="btn btn-glass" type="button" data-share-location>Share Location</button></div>
+        </div>
+      </article>
+      <div class="stack">
+        <article class="panel">
+          <header><h3>Everyday vision tools</h3><span class="stamp st-mint">TAP &amp; HEAR</span></header>
+          <div class="tool-grid">
+            <button id="moneyBtn" class="tool-tile tt-gold" type="button">💵<b>Money reader</b><small>Note value spoken</small></button>
+            <button id="colourBtn" class="tool-tile tt-pink" type="button">🎨<b>Colour &amp; dress</b><small>Match spoken</small></button>
+            <button id="itemBtn" class="tool-tile tt-lime" type="button">🔎<b>Find my item</b><small>Keys, phone, bag</small></button>
+            <button id="crowdBtn" class="tool-tile tt-coral" type="button">👥<b>Crowd alert</b><small>Busy or calm</small></button>
+            <button id="expiryBtn" class="tool-tile tt-amber" type="button">🥛<b>Expiry reader</b><small>Food safety date</small></button>
+            <button id="lightBtn" class="tool-tile tt-mint" type="button">💡<b>Light check</b><small>Bright or dark</small></button>
+          </div>
+          <div class="btn-row">
+            <label class="btn btn-small btn-glass file-label">Upload a photo for these tools<input id="toolUpload" type="file" accept="image/*" hidden></label>
+          </div>
+          <p id="toolResult" class="result-text" aria-live="polite">Camera or photo → tap a tool.</p>
+        </article>
+        <article class="panel">
+          <header><h3>Quick searches</h3><span class="stamp st-lime">ONE TAP</span></header>
+          <div class="phrase-grid" id="finderQuick"></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FIND MY THINGS (SEPARATE) ===== -->
+  <section id="page-things" class="page" aria-label="Find my things">
+    <p class="eyebrow">FIND MY THINGS · CAMERA + REMEMBERED PLACES + LOCATION</p>
+    <h2 class="page-title">Your things. <em>Never lost.</em></h2>
+    <div class="split">
+      <article class="panel camera-panel">
+        <header><h3>Things camera</h3><span class="stamp st-lime">LOOK &amp; LOCATE</span></header>
+        <div class="camera-frame small-frame">
+          <video id="thingsVideo" autoplay playsinline muted aria-label="Find my things camera preview"></video>
+          <div id="thingsPlaceholder" class="camera-placeholder"><span class="big-eye" aria-hidden="true">🎒</span><b>Keys, phone, bag, spectacles</b><small>Start camera, tap a thing below, and hear exactly where it is.</small></div>
+        </div>
+        <div class="btn-row">
+          <button id="thingsStartBtn" class="btn btn-hero" type="button">📷 Start things camera</button>
+          <button id="thingsStopBtn" class="btn btn-glass" type="button">Stop</button>
+          <button id="thingsSpeakBtn" class="btn btn-gold" type="button">🔊 Speak result</button>
+        </div>
+        <p id="thingsResult" class="result-text" aria-live="polite">Add your things with their real places. Tap Locate and Kann Thunai speaks the place instantly.</p>
+        <p id="thingsStatus" class="muted" aria-live="polite"></p>
+        <div class="location-panel">
+          <div><b>📍 Things location</b><p class="loc-status" aria-live="polite">Allow location to remember the place with GPS.</p></div>
+          <div class="btn-row"><button class="btn btn-gold" type="button" data-allow-location>Allow Location</button>
+          <button class="btn btn-glass" type="button" data-share-location>Share Location</button></div>
+        </div>
+      </article>
+      <article class="panel">
+        <header><h3>My remembered things</h3><span class="stamp st-gold">TAP TO LOCATE</span></header>
+        <ul id="thingsList" class="people-list"></ul>
+        <form id="thingsForm" class="stack-form">
+          <label for="thingName">Thing name</label>
+          <input id="thingName" type="text" placeholder="e.g. Spectacles" required>
+          <label for="thingPlace">Where is it kept?</label>
+          <input id="thingPlace" type="text" placeholder="e.g. Study table, left drawer" required>
+          <button class="btn btn-hero" type="submit">➕ Remember this thing</button>
+        </form>
+        <div class="btn-row">
+          <button id="thingsVoiceBtn" class="btn btn-gold" type="button">🎤 Add by voice</button>
+          <button id="thingsResetBtn" class="btn btn-glass" type="button">Clear list</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===== ROUTE (SEPARATE) ===== -->
+  <section id="page-route" class="page" aria-label="Accessible Tamil voice route">
+    <p class="eyebrow">ROUTE · FROM → TO · TAMIL VOICE · STRAIGHT / LEFT / RIGHT · WHEELCHAIR</p>
+    <h2 class="page-title">Walk straight. <em>Walk safely.</em></h2>
+    <div class="split">
+      <article class="panel">
+        <header><h3>Route planner</h3><span class="stamp st-mint">LIVE LOCATION + MAP</span></header>
+        <div class="location-panel">
+          <div><b>📍 Your live location</b><p class="loc-status" aria-live="polite">Route starts from here.</p></div>
+          <div class="btn-row">
+            <button class="btn btn-gold" type="button" data-allow-location>Allow Location</button>
+            <button id="gpsBtn" class="btn btn-glass" type="button">📍 Use as From</button>
+            <a class="btn btn-glass loc-maps-link" href="https://www.google.com/maps" target="_blank" rel="noopener">Open Map ↗</a>
+          </div>
+        </div>
+        <form id="navForm" class="stack-form">
+          <label for="navFrom">From</label><input id="navFrom" type="text" value="Rathinam College main gate">
+          <label for="navTo">To</label><input id="navTo" type="text" value="Sulur bus stop" required>
+          <div class="phrase-grid" id="routeQuick"></div>
+          <label class="switch-row"><span>Wheelchair-accessible route (ramps, no stairs)</span><input id="wheelchairToggle" type="checkbox" checked><i></i></label>
+          <label class="switch-row"><span>Audio guidance at every turn</span><input id="audioNavToggle" type="checkbox" checked><i></i></label>
+          <button class="btn btn-hero btn-full" type="submit">🧭 Plan route &amp; speak in Tamil</button>
+        </form>
+        <p id="navSummary" class="result-text small" aria-live="polite"></p>
+        <ol id="routeSteps" class="route-steps"></ol>
+        <div class="btn-row">
+          <button id="navBackBtn" class="btn btn-glass" type="button">← Back step</button>
+          <button id="navSpeakBtn" class="btn btn-gold" type="button">🔊 Speak this step</button>
+          <button id="navNextBtn" class="btn btn-hero" type="button">Next step →</button>
+          <a id="mapsLink" class="btn btn-glass" href="https://www.google.com/maps/search/?api=1&amp;query=Sulur+bus+stop" target="_blank" rel="noopener">Open route in Maps ↗</a>
+        </div>
+        <p id="navStatus" class="muted" aria-live="polite"></p>
+      </article>
+      <div class="stack">
+        <article class="panel">
+          <header><h3>Accessible facilities near you</h3><span class="stamp st-pink">RAMPS · LIFTS · TOILETS</span></header>
+          <div class="btn-row" id="facilityFilters">
+            <button class="btn btn-small btn-gold" type="button" data-fac="all">All</button>
+            <button class="btn btn-small btn-glass" type="button" data-fac="ramp">♿ Ramps</button>
+            <button class="btn btn-small btn-glass" type="button" data-fac="lift">🛗 Lifts</button>
+            <button class="btn btn-small btn-glass" type="button" data-fac="toilet">🚻 Toilets</button>
+            <button class="btn btn-small btn-glass" type="button" data-fac="braille">⠿ Braille</button>
+          </div>
+          <ul id="facilityList" class="facility-list"></ul>
+        </article>
+        <article class="panel help-card">
+          <header><h3>Lost on the way?</h3><span class="stamp st-pink">ONE TAP</span></header>
+          <p class="muted">Share live location to family.</p>
+          <button class="btn btn-help btn-full" type="button" data-help-onetap>🆘 HELP — Share Location to Family</button>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FAMILY & SOS (SEPARATE) ===== -->
+  <section id="page-family" class="page" aria-label="Family members and SOS">
+    <p class="eyebrow">FAMILY &amp; SOS · ONE TAP HELP · WHATSAPP / SMS · ADMIN ALERT</p>
+    <h2 class="page-title">One touch. <em>Family knows.</em></h2>
+    <div class="split">
+      <div class="stack">
+        <article class="panel sos-panel">
+          <button id="helpOneTapBtn" class="help-big" type="button" data-help-onetap>🆘 HELP<span>One tap — location to family</span></button>
+          <p id="helpStatus" class="result-text" aria-live="polite">HELP → WhatsApp location to family.</p>
+          <div class="btn-row center" id="shareLinks"></div>
+          <div class="location-panel">
+            <div><b>📍 Live location</b><p class="loc-status" aria-live="polite">Allow location once — SOS and HELP become instant.</p></div>
+            <div class="btn-row">
+              <button class="btn btn-gold" type="button" data-allow-location>Allow Location</button>
+              <button class="btn btn-glass" type="button" data-share-location>Share Location</button>
+              <a class="btn btn-glass loc-maps-link" href="https://www.google.com/maps" target="_blank" rel="noopener">Open Map ↗</a>
+            </div>
+          </div>
+        </article>
+        <article class="panel sos-panel">
+          <button id="sosBtn" class="sos-btn" type="button" aria-label="Press SOS emergency button">SOS<span>One touch — WhatsApp alert</span></button>
+          <p id="sosStatus" class="result-text" aria-live="polite">One touch → WhatsApp alert.</p>
+          <div class="btn-row center">
+            <button id="locationBtn" class="btn btn-glass" type="button">📍 Add location to alert</button>
+            <button id="copyAlertBtn" class="btn btn-gold" type="button">Copy family alert</button>
+            <a class="btn btn-danger" href="tel:108">📞 Call 108</a>
+            <a class="btn btn-danger" href="tel:112">📞 Call 112</a>
+          </div>
+          <textarea id="alertMessage" rows="4" aria-label="Family alert message">🚨 SOS from Kann Thunai AI: I need help. Please call me immediately and check my shared location.</textarea>
+        </article>
+      </div>
+      <div class="stack">
+        <article class="panel">
+          <header><h3>❤ Family members</h3><span class="stamp st-pink">ADD · EDIT · ALERT</span></header>
+          <p class="muted">These family members receive your HELP/SOS location alert. Edit the phone numbers to your real family numbers.</p>
+          <ul id="familyContactsList" class="people-list"></ul>
+          <form id="familyContactForm" class="stack-form">
+            <input id="fcEditIndex" type="hidden" value="-1">
+            <label for="fcName">Name</label><input id="fcName" type="text" placeholder="e.g. Mother" required>
+            <label for="fcRelation">Relation</label><input id="fcRelation" type="text" placeholder="e.g. Mother" required>
+            <label for="fcPhone">Phone (WhatsApp number)</label><input id="fcPhone" type="tel" placeholder="e.g. 9876543210" required>
+            <div class="btn-row">
+              <button class="btn btn-hero" type="submit" id="fcSaveBtn">➕ Add family member</button>
+              <button class="btn btn-glass" type="button" id="fcCancelEditBtn">Cancel edit</button>
+            </div>
+          </form>
+        </article>
+        <article class="panel">
+          <header><h3>Emergency contacts</h3><span class="stamp st-coral">TAP TO CALL</span></header>
+          <ul id="contactList" class="people-list"></ul>
+          <form id="contactForm" class="inline-form">
+            <input id="contactName" type="text" placeholder="Name" aria-label="Contact name" required>
+            <input id="contactPhone" type="tel" placeholder="Phone" aria-label="Contact phone" required>
+            <button class="btn btn-small btn-gold" type="submit">Add contact</button>
+          </form>
+        </article>
+        <article class="panel">
+          <header><h3>Fall safety &amp; daily check-in</h3><span class="stamp st-mint">ELDERLY CARE</span></header>
+          <p id="fallStatus" class="result-text" aria-live="polite">Fall watch is ready. A fall alert reaches family and the admin inbox with location.</p>
+          <div class="btn-row">
+            <button id="fallTestBtn" class="btn btn-danger" type="button">Test fall alert</button>
+            <button id="motionBtn" class="btn btn-glass" type="button">Enable motion watch</button>
+          </div>
+          <div class="checkin">
+            <b>Daily check-in</b><span id="checkinStatus">Not checked in today</span>
+            <button id="checkinBtn" class="btn btn-small btn-gold" type="button">✓ I am fine today</button>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SIGN & ELDERLY ===== -->
+  <section id="page-sign" class="page" aria-label="Sign language and elderly care">
+    <p class="eyebrow">SIGN &amp; ELDERLY · TWO-WAY INCLUSION · REMINDER SONG</p>
+    <h2 class="page-title">Deaf ears see. <em>Elderly hearts rest.</em></h2>
+    <div class="split">
+      <div class="stack">
+        <article class="panel">
+          <header><h3>Voice → big text for deaf users</h3><span class="stamp st-coral">LIVE SPEECH</span></header>
+          <div id="bigTextDisplay" class="big-text" aria-live="polite">Welcome! Speak or type — your words appear here in very large letters.</div>
+          <div class="btn-row">
+            <button id="listenBtn" class="btn btn-hero" type="button">🎤 Start listening</button>
+            <button id="bigClearBtn" class="btn btn-glass" type="button">Clear</button>
+            <button id="bigSpeakBtn" class="btn btn-gold" type="button">🔊 Speak it</button>
+          </div>
+          <form id="bigTextForm" class="inline-form">
+            <input id="bigTextInput" type="text" placeholder="Type a message to show big…" aria-label="Message to display" required>
+            <button class="btn btn-small btn-gold" type="submit">Show big</button>
+          </form>
+          <p id="listenStatus" class="muted" aria-live="polite"></p>
+        </article>
+        <article class="panel">
+          <header><h3>Text → sign display</h3><span class="stamp st-mint">A–Z + PHRASES</span></header>
+          <form id="signForm" class="inline-form">
+            <input id="signInput" type="text" value="THANK YOU" aria-label="Word to show in sign letters" required>
+            <button class="btn btn-small btn-gold" type="submit">Show signs</button>
+          </form>
+          <div id="signDisplay" class="sign-display" aria-live="polite"></div>
+          <div id="phraseGrid" class="phrase-grid"></div>
+        </article>
+      </div>
+      <div class="stack">
+        <article class="panel">
+          <header><h3>Medicine reminders</h3><span class="stamp st-gold">SONG + VOICE ALARM</span></header>
+          <div id="reminderBanner" class="reminder-banner" hidden>
+            <b id="reminderBannerText">💊 Medicine time</b>
+            <div class="btn-row">
+              <button id="reminderDoneBtn" class="btn btn-small btn-gold" type="button">✓ Taken</button>
+              <button id="reminderSnoozeBtn" class="btn btn-small btn-glass" type="button">Snooze 5 min</button>
+              <button id="reminderStopBtn" class="btn btn-small btn-glass" type="button">Stop song</button>
+            </div>
+          </div>
+          <ul id="medicineList" class="people-list"></ul>
+          <form id="medicineForm" class="inline-form">
+            <input id="medName" type="text" placeholder="Medicine name" aria-label="Medicine name" required>
+            <input id="medTime" type="time" value="20:00" aria-label="Reminder time" required>
+            <button class="btn btn-small btn-gold" type="submit">Add</button>
+          </form>
+          <button id="medSpeakBtn" class="btn btn-gold btn-full" type="button">🔊 Speak today's medicines</button>
+        </article>
+        <article class="panel">
+          <header><h3>🎵 Reminder song — your favourite</h3><span class="stamp st-pink">UPLOAD OR PICK</span></header>
+          <p class="muted">Pick your favourite song.</p>
+          <label for="songSelect">Built-in tunes</label>
+          <select id="songSelect">
+            <option value="veena">🪕 Veena Dawn</option>
+            <option value="bell">🔔 Temple Bell</option>
+            <option value="morning">🌅 Happy Morning</option>
+            <option value="rain">🌧 Calm Rain</option>
+            <option value="custom">🎵 My uploaded song</option>
+          </select>
+          <div class="btn-row">
+            <label class="btn btn-hero file-label">🎵 Upload favourite song<input id="songUpload" type="file" accept="audio/*" hidden></label>
+            <button id="songPreviewBtn" class="btn btn-gold" type="button">▶ Preview song</button>
+            <button id="songStopBtn" class="btn btn-glass" type="button">⏹ Stop</button>
+            <button id="songTestReminderBtn" class="btn btn-glass" type="button">🔔 Test reminder now</button>
+          </div>
+          <p id="songStatus" class="muted" aria-live="polite">Reminder song: Veena Dawn (built-in).</p>
+          <audio id="songAudio" preload="auto"></audio>
+        </article>
+        <article class="panel">
+          <header><h3>Life helpers</h3><span class="stamp st-pink">TAP &amp; HEAR</span></header>
+          <div class="tool-grid">
+            <button id="shoppingBtn" class="tool-tile tt-lime" type="button">🛒<b>Shopping helper</b><small>List + prices</small></button>
+            <button id="examBtn" class="tool-tile tt-gold" type="button">📝<b>Exam reader</b><small>Question spoken</small></button>
+            <button id="jobBtn" class="tool-tile tt-mint" type="button">💼<b>Job assistant</b><small>Work near you</small></button>
+            <button id="bankBtn" class="tool-tile tt-coral" type="button">🏦<b>Voice banking</b><small>Balance spoken</small></button>
+          </div>
+          <p id="helperResult" class="result-text" aria-live="polite">Tap a helper.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ASK AI ===== -->
+  <section id="page-ask" class="page" aria-label="Ask Kann Thunai AI">
+    <p class="eyebrow">ASK KANN THUNAI · ANY QUESTION · TAMIL + ENGLISH</p>
+    <h2 class="page-title">Ask anything. <em>Hear the answer.</em></h2>
+    <article class="panel chat-panel">
+      <div id="chatBox" class="chat-box" aria-live="polite"></div>
+      <div class="quick-row" id="quickRow"></div>
+      <form id="chatForm" class="chat-form">
+        <input id="chatInput" type="text" placeholder="Ask anything… When is the bus? / What is 25 × 4?" aria-label="Ask Kann Thunai" required>
+        <button id="chatMicBtn" class="btn btn-glass" type="button" aria-label="Ask by voice">🎤</button>
+        <button class="btn btn-hero" type="submit">Ask →</button>
+      </form>
+      <p class="muted">Study, health, travel, money, daily life and general knowledge — answered in a clear Tamil voice.</p>
+    </article>
+  </section>
+
+  <!-- ===== SEND MESSAGE ===== -->
+  <section id="page-message" class="page" aria-label="Send a message to the admin">
+    <p class="eyebrow">SEND MESSAGE · REACHES THE ADMIN INBOX + FAMILY</p>
+    <h2 class="page-title">Your words, <em>delivered.</em></h2>
+    <div class="split">
+      <article class="panel">
+        <header><h3>Message the Kann Thunai team</h3><span class="stamp st-gold">STORED IN DATABASE</span></header>
+        <form id="messageForm" class="stack-form">
+          <label for="msgName">Your name</label>
+          <input id="msgName" type="text" value="Kann Thunai user" required>
+          <label for="msgPhone">Phone (optional)</label>
+          <input id="msgPhone" type="tel" placeholder="e.g. 98XXXXXXXX">
+          <label for="msgType">Message type</label>
+          <select id="msgType">
+            <option value="message">General message</option>
+            <option value="help">I need help</option>
+            <option value="feedback">Feedback</option>
+            <option value="alert">Safety alert</option>
+            <option value="family-alert">Family alert</option>
+            <option value="location">Location share</option>
+          </select>
+          <label for="msgText">Your message</label>
+          <textarea id="msgText" rows="4" placeholder="Type here, or press the mic and speak…" required></textarea>
+          <label class="switch-row"><span>Attach my live GPS location</span><input id="msgLocationToggle" type="checkbox"><i></i></label>
+          <div class="btn-row">
+            <button class="btn btn-hero" type="submit">✉ Send message</button>
+            <button id="msgMicBtn" class="btn btn-glass" type="button">🎤 Speak message</button>
+            <button class="btn btn-glass" type="button" data-allow-location>📍 Allow Location</button>
+          </div>
+        </form>
+        <p id="messageStatus" class="muted" aria-live="polite">On the live site your message is saved in the backend database and appears in the admin Message Inbox.</p>
+        <p class="loc-status muted" aria-live="polite"></p>
+      </article>
+      <article class="panel">
+        <header><h3>How your message travels</h3><span class="stamp st-mint">LIVE FLOW</span></header>
+        <ol class="flow-steps">
+          <li><b>1 · You send</b><span>Message, SOS, HELP, fall alert, check-in or feedback from any screen.</span></li>
+          <li><b>2 · Family alerted</b><span>WhatsApp/SMS share opens with your message and live Maps location.</span></li>
+          <li><b>3 · Backend stores</b><span>Database saves it with time and location for the admin.</span></li>
+          <li><b>4 · Admin sees live</b><span>It appears in the separate Admin Dashboard inbox and Family Alerts.</span></li>
+        </ol>
+        <div class="btn-row">
+          <button id="flowVoiceBtn" class="btn btn-gold" type="button">🔊 Hear how it works</button>
+          <button class="btn btn-glass" type="button" data-goto="dashboard">View admin inbox →</button>
+        </div>
+      </article>
+    </div>
+  </section>
+  </main>
+
+  <footer class="footer">
+    <div><b>KANN THUNAI AI</b><span lang="ta">கண் துணை</span><p lang="ta">கண் இல்லாதவருக்கும் உலகம் ஒளிரட்டும்.</p></div>
+    <div><b>Rathinam Technical Campus</b><p>SRIT Innovathon 2026<br>Social Impact &amp; Sustainability · Problem 35</p></div>
+    <button id="footerTopBtn" class="btn btn-glass" type="button">Back to top ↑</button>
+  </footer>
+
+  <button id="floatingHelpBtn" class="floating-help" type="button" data-help-onetap aria-label="Help one tap share location to family">🆘 HELP</button>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="script.js" defer></script>
+</body>
+</html>

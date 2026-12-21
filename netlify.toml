@@ -1,0 +1,41 @@
+# Kann Thunai AI
+# Backend: Netlify Functions + Netlify Blobs storage
+# (login records + user messages / SOS / alerts inbox)
+
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+# Clean API routes -> Netlify Functions
+[[redirects]]
+  from = "/api/login"
+  to = "/.netlify/functions/login"
+  status = 200
+
+[[redirects]]
+  from = "/api/login-records"
+  to = "/.netlify/functions/login-records"
+  status = 200
+
+[[redirects]]
+  from = "/api/message"
+  to = "/.netlify/functions/message"
+  status = 200
+
+[[redirects]]
+  from = "/api/messages"
+  to = "/.netlify/functions/messages"
+  status = 200
+
+[[redirects]]
+  from = "/api/sos"
+  to = "/.netlify/functions/sos"
+  status = 200
+
+[[redirects]]
+  from = "/api/health"
+  to = "/.netlify/functions/health"
+  status = 200
