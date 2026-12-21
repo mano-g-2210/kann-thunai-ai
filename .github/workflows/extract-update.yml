@@ -1,0 +1,38 @@
+name: Extract Kann Thunai AI update
+"on":
+  push:
+    branches: [main]
+    paths: ["Kann_Thunai_AI.zip"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract uploaded zip into repository root
+        run: |
+          set -euo pipefail
+          test -f Kann_Thunai_AI.zip
+          rm -rf /tmp/extract && mkdir -p /tmp/extract
+          unzip -q Kann_Thunai_AI.zip -d /tmp/extract
+          SRC="$(find /tmp/extract -name index.html -printf '%h\n' | head -n 1)"
+          test -n "$SRC"
+          if find "$SRC" \( -name '.env' -o -name '.env.*' -o -name '*.pem' -o -name '*.key' \) | grep -q .; then
+            echo "Refusing to commit secret-like files" >&2
+            exit 1
+          fi
+          rsync -a --exclude '.git' --exclude '.github' --exclude 'Kann_Thunai_AI.zip' "$SRC"/ ./
+          if [ -f readme.md ]; then mv -f readme.md README.md; fi
+          rm -f Kann_Thunai_AI.zip .github/workflows/extract-update.yml
+          rmdir .github/workflows .github 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No code changes in zip"
+          else
+            git commit -m "Update Kann Thunai AI code from Kann_Thunai_AI.zip"
+            git push
+          fi
