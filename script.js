@@ -109,8 +109,9 @@ if (window.speechSynthesis) { loadVoices(); speechSynthesis.onvoiceschanged = lo
 function pickVoice(lang) {
   const female = /female|woman|girl|zira|samantha|veena|priya|ananya|kavya|meera|divya|asha|heera|neerja|swara|kalpana/i;
   const pool = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith(lang));
-  return pool.find((v) => female.test(v.name)) || pool[0] ||
-    voices.find((v) => female.test(v.name)) || voices[0] || null;
+  /* Never substitute an English/other-language voice for the selected
+     language — that was the "Hindi select panna English pesuthu" bug. */
+  return pool.find((v) => female.test(v.name)) || pool[0] || null;
 }
 const TAMIL = {
   welcome: "வணக்கம். கண் துணை ஏ ஐ உங்களை வரவேற்கிறது. பார்க்க முடியாதவர்களுக்கான தமிழ் குரல் கண்.",
@@ -135,8 +136,8 @@ function speakOnline(text, lang) {
     if (autoAudio) { autoAudio.pause(); autoAudio = null; }
     const chunk = String(text).slice(0, 180);
     autoAudio = new Audio("https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" + lang + "&q=" + encodeURIComponent(chunk));
-    autoAudio.play().catch(() => deviceSpeak(text, "en"));
-  } catch { deviceSpeak(text, "en"); }
+    autoAudio.play().catch(() => deviceSpeak(text, lang));
+  } catch { deviceSpeak(text, lang); }
 }
 function deviceSpeak(text, lang) {
   if (!window.speechSynthesis) { toast(text); return; }
@@ -155,18 +156,126 @@ function speak(text, lang) {
   else speakOnline(text, useLang); /* automatic voice, no warning */
 }
 const translateCache = {};
-async function speakBoth(taText, enText) {
-  if (voiceLang === "ta") return speak(taText, "ta");
-  if (voiceLang === "en") return speak(enText, "en");
-  const key = voiceLang + "|" + enText;
-  if (translateCache[key]) return speak(translateCache[key], voiceLang);
+async function translateText(text, lang) {
+  const src = String(text || "").trim();
+  if (!src || lang === "en") return src;
+  const key = lang + "|" + src;
+  if (translateCache[key]) return translateCache[key];
   try {
-    const r = await safeFetch("https://api.mymemory.translated.net/get?q=" + encodeURIComponent(String(enText).slice(0, 450)) + "&langpair=en|" + voiceLang, undefined, 4500);
-    const t = r && r.responseData && r.responseData.translatedText;
-    if (t && !/INVALID|QUERY LENGTH/i.test(t)) { translateCache[key] = t; return speak(t, voiceLang); }
+    const saved = store.get("i18nCache", {});
+    if (saved[key]) { translateCache[key] = saved[key]; return saved[key]; }
   } catch {}
-  speak(enText, voiceLang);
+  let out = "";
+  try {
+    const r = await safeFetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=" + lang + "&dt=t&q=" + encodeURIComponent(src.slice(0, 1500)), undefined, 6000);
+    if (r && r.ok) { const d = await r.json(); out = (d[0] || []).map((x) => x[0] || "").join("").trim(); }
+  } catch {}
+  if (!out) {
+    try {
+      const r = await safeFetch("https://api.mymemory.translated.net/get?q=" + encodeURIComponent(src.slice(0, 450)) + "&langpair=en|" + lang, undefined, 5000);
+      if (r && r.ok) { const d = await r.json(); const t = d && d.responseData && d.responseData.translatedText;
+        if (t && !/INVALID|QUERY LENGTH/i.test(t)) out = t.trim(); }
+    } catch {}
+  }
+  if (out) {
+    translateCache[key] = out;
+    try { const saved = store.get("i18nCache", {}); saved[key] = out;
+      const keys = Object.keys(saved); if (keys.length > 600) keys.slice(0, keys.length - 600).forEach((k) => delete saved[k]);
+      store.set("i18nCache", saved); } catch {}
+    return out;
+  }
+  return "";
 }
+async function speakBoth(taText, enText) {
+  if (voiceLang === "ta") { speak(taText, "ta"); return taText; }
+  if (voiceLang === "en") { speak(enText, "en"); return enText; }
+  const t = await translateText(enText, voiceLang);
+  if (t) { speak(t, voiceLang); return t; }
+  /* Translation unreachable: speak the Tamil line in Tamil, never English
+     text in the selected language's voice. */
+  speak(taText, "ta"); return taText;
+}
+
+/* ---------- UI language: selecting a language changes the WHOLE app ----------
+   Instant built-in Tamil/Hindi for the main screens (works offline), then
+   every remaining English string is translated into the selected language
+   and cached. English is restored exactly when English is selected. */
+const UI_I18N = {
+ ta: {"Home":"முகப்பு","Obstacle Eye":"தடைக் கண்","Text Reader":"உரை வாசிப்பு","Object Finder":"பொருள் தேடி","Find My Things":"என் பொருட்கள்","Route":"வழி","Tamil Route":"தமிழ் வழி","Family & SOS":"குடும்பம் & SOS","Sign & Elderly":"சைகை & முதியோர்","Ask AI":"AI கேளுங்கள்","Smart Tools":"ஸ்மார்ட் கருவிகள்","Message":"செய்தி","Voice":"குரல்","Large":"பெரியது","Contrast":"மாறுபாடு","Admin Login":"அட்மின் உள்நுழைவு","Logout":"வெளியேறு","Admin":"அட்மின்","Open Camera Eye":"கேமரா கண்ணைத் திற","Live Location":"நேரடி இருப்பிடம்","Allow Location":"இருப்பிடம் அனுமதி","Allow Camera":"கேமரா அனுமதி","Share Location":"இருப்பிடம் பகிர்","Camera + Tamil voice":"கேமரா + தமிழ் குரல்","Read any text aloud":"எந்த உரையையும் சத்தமாகப் படி","Straight · left · right":"நேராக · இடது · வலது","One-touch help":"ஒரு தொடு உதவி","Ask anything":"எதுவும் கேளுங்கள்","Find objects by camera":"கேமராவால் பொருட்களைக் கண்டறி","Remember places":"இடங்களை நினைவில் வை","Care tools":"பராமரிப்பு கருவிகள்","Continue →":"தொடரவும் →","Allow":"அனுமதி","Camera":"கேமரா","Location":"இருப்பிடம்","Enter Kann Thunai":"கண் துணையில் நுழையவும்","Skip intro":"அறிமுகத்தைத் தவிர்","Password":"கடவுச்சொல்","Login":"உள்நுழை","From":"இருந்து","To":"வரை","Add":"சேர்","Clear":"அழி","Stop":"நிறுத்து","Send":"அனுப்பு","Name":"பெயர்","Relation":"உறவு","Created by":"உருவாக்கியவர்","21 tools · 6 categories · 10 languages":"21 கருவிகள் · 6 பிரிவுகள் · 10 மொழிகள்","Press Allow Location — Kann Thunai will find and watch your live position.":"இருப்பிடம் அனுமதி அழுத்தவும் — கண் துணை உங்கள் நேரடி இடத்தைக் கண்டறியும்.","Allow camera and location so the eye can see and guide you.":"கண் பார்த்து வழிகாட்ட கேமரா மற்றும் இருப்பிடத்தை அனுமதிக்கவும்.","Camera sees. Voice guides in 10 languages. Family stays close.":"கேமரா பார்க்கும். குரல் 10 மொழிகளில் வழிகாட்டும். குடும்பம் அருகில் இருக்கும்."},
+ hi: {"Home":"होम","Obstacle Eye":"बाधा आँख","Text Reader":"पाठ पाठक","Object Finder":"वस्तु खोजी","Find My Things":"मेरी चीजें","Route":"रास्ता","Tamil Route":"हिंदी रास्ता","Family & SOS":"परिवार और SOS","Sign & Elderly":"संकेत और बुजुर्ग","Ask AI":"AI से पूछें","Smart Tools":"स्मार्ट टूल","Message":"संदेश","Voice":"आवाज़","Large":"बड़ा","Contrast":"कंट्रास्ट","Admin Login":"एडमिन लॉगिन","Logout":"लॉगआउट","Admin":"एडमिन","Open Camera Eye":"कैमरा आँख खोलें","Live Location":"लाइव स्थान","Allow Location":"स्थान अनुमति","Allow Camera":"कैमरा अनुमति","Share Location":"स्थान साझा करें","Camera + Tamil voice":"कैमरा + हिंदी आवाज़","Read any text aloud":"कोई भी पाठ ज़ोर से पढ़ें","Straight · left · right":"सीधे · बाएँ · दाएँ","One-touch help":"एक स्पर्श सहायता","Ask anything":"कुछ भी पूछें","Find objects by camera":"कैमरे से वस्तुएँ खोजें","Remember places":"जगहें याद रखें","Care tools":"देखभाल टूल","Continue →":"जारी रखें →","Allow":"अनुमति दें","Camera":"कैमरा","Location":"स्थान","Enter Kann Thunai":"कण्ण थुणै में प्रवेश करें","Skip intro":"परिचय छोड़ें","Password":"पासवर्ड","Login":"लॉगिन","From":"से","To":"तक","Add":"जोड़ें","Clear":"साफ़ करें","Stop":"रोकें","Send":"भेजें","Name":"नाम","Relation":"रिश्ता","Created by":"द्वारा बनाया गया","21 tools · 6 categories · 10 languages":"21 टूल · 6 श्रेणियाँ · 10 भाषाएँ","Press Allow Location — Kann Thunai will find and watch your live position.":"स्थान अनुमति दबाएँ — कण्ण थुणै आपका लाइव स्थान खोजेगा।","Allow camera and location so the eye can see and guide you.":"आँख देखकर मार्गदर्शन कर सके, इसके लिए कैमरा और स्थान की अनुमति दें।","Camera sees. Voice guides in 10 languages. Family stays close.":"कैमरा देखता है। आवाज़ 10 भाषाओं में मार्गदर्शन करती है। परिवार पास रहता है."}
+};
+let i18nApplying = false, i18nTimer = null;
+function i18nSplit(text) {
+  const m = String(text).match(/^([^A-Za-z]*)([A-Za-z][\s\S]*)$/);
+  return m ? [m[1], m[2].trim()] : ["", String(text).trim()];
+}
+function i18nNodes() {
+  const out = [];
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+    acceptNode(n) {
+      const p = n.parentElement;
+      if (!p || /^(SCRIPT|STYLE|OPTION|TEXTAREA)$/.test(p.tagName)) return NodeFilter.FILTER_REJECT;
+      if (p.closest(".bubble,[data-no-i18n]")) return NodeFilter.FILTER_REJECT;
+      /* Accept already-translated nodes too (they carry _en), otherwise
+         Tamil -> Hindi switching can never find them again. */
+      return (n._en || /[A-Za-z]{2,}/.test(n.nodeValue)) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+    }});
+  while (walker.nextNode()) out.push(walker.currentNode);
+  return out;
+}
+async function applyLanguageUI(lang) {
+  const useLang = LANGS[lang] ? lang : voiceLang;
+  document.documentElement.lang = (LANGS[useLang] || LANGS.ta).bcp;
+  const nodes = i18nNodes();
+  const jobs = new Map();
+  i18nApplying = true;
+  try {
+    nodes.forEach((n) => {
+      const cur = n.nodeValue.trim();
+      if (!n._en || (cur && cur !== n._shown && cur !== n._en)) n._en = cur;
+      const [prefix, core] = i18nSplit(n._en);
+      if (useLang === "en") { n.nodeValue = n._en; n._shown = n._en; return; }
+      const dict = (UI_I18N[useLang] || {})[core];
+      if (dict) { n.nodeValue = prefix + dict; n._shown = n.nodeValue.trim(); return; }
+      if (!jobs.has(core)) jobs.set(core, []);
+      jobs.get(core).push([n, prefix]);
+    });
+    $$("[placeholder]").forEach((el) => {
+      if (!el.dataset.enPlaceholder) el.dataset.enPlaceholder = el.getAttribute("placeholder") || "";
+      const core = el.dataset.enPlaceholder.trim();
+      if (useLang === "en") { el.setAttribute("placeholder", el.dataset.enPlaceholder); return; }
+      const dict = (UI_I18N[useLang] || {})[core];
+      if (dict) el.setAttribute("placeholder", dict);
+      else if (core) { if (!jobs.has(core)) jobs.set(core, []); jobs.get(core).push([el, ""]); }
+    });
+  } finally { setTimeout(() => { i18nApplying = false; }, 50); }
+  if (useLang === "en" || !jobs.size) return;
+  const cores = Array.from(jobs.keys());
+  for (let i = 0; i < cores.length; i += 12) {
+    if (voiceLang !== useLang) return; /* user switched again */
+    const batch = cores.slice(i, i + 12);
+    const translated = await Promise.all(batch.map((c) => translateText(c, useLang)));
+    i18nApplying = true;
+    batch.forEach((core, j) => {
+      const t = translated[j]; if (!t) return;
+      (jobs.get(core) || []).forEach(([target, prefix]) => {
+        if (target.nodeType === 3) { target.nodeValue = prefix + t; target._shown = target.nodeValue.trim(); }
+        else target.setAttribute("placeholder", t);
+      });
+    });
+    setTimeout(() => { i18nApplying = false; }, 50);
+  }
+}
+function scheduleLanguageUI() {
+  if (i18nApplying) return;
+  clearTimeout(i18nTimer);
+  i18nTimer = setTimeout(() => applyLanguageUI(voiceLang), 350);
+}
+try {
+  new MutationObserver(scheduleLanguageUI).observe(document.body,
+    { childList: true, subtree: true, characterData: true });
+} catch {}
+setTimeout(() => applyLanguageUI(voiceLang), 0);
 
 /* ---------- backend (Netlify Functions + Blobs) with local fallback ---------- */
 let sessionToken = sessionStorage.getItem("kannThunai.token") || "";
@@ -411,7 +520,8 @@ document.addEventListener("keydown", (e) => {
 function syncLangBtn() { const el = $("langToggle"); if (el) el.value = voiceLang; }
 $("langToggle").addEventListener("change", (e) => {
   voiceLang = LANGS[e.target.value] ? e.target.value : "ta"; store.set("voiceLang", voiceLang); syncLangBtn();
-  toast(LANGS[voiceLang].name + " selected — voice ready.");
+  applyLanguageUI(voiceLang);
+  toast(LANGS[voiceLang].ready);
   speak(LANGS[voiceLang].ready, voiceLang);
 });
 syncLangBtn();
@@ -1461,6 +1571,27 @@ $("toolUpload").addEventListener("change", (e) => {
   img.src = URL.createObjectURL(file);
 });
 
+
+/* OCR fix: preprocess + eng first, tam fallback, always show answer */
+async function ocrCanvas(source){
+  let img=source;
+  if(source instanceof Blob){ img=await createImageBitmap(source).catch(()=>null); if(!img){ img=new Image(); await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=URL.createObjectURL(source);}); } }
+  const w=img.videoWidth||img.naturalWidth||img.width||800, h=img.videoHeight||img.naturalHeight||img.height||600;
+  const scale=Math.min(2.5, Math.max(1, 1600/Math.max(w,1)));
+  const c=document.createElement("canvas"); c.width=Math.round(w*scale); c.height=Math.round(h*scale);
+  const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height);
+  try{x.filter="grayscale(1) contrast(1.35) brightness(1.05)";}catch(e){}
+  x.drawImage(img,0,0,c.width,c.height); return c;
+}
+async function ocrRecognize(source,onProgress){
+  if(!(await ensureLibrary("Tesseract"))||!window.Tesseract) throw new Error("OCR load aagala, internet check pannunga");
+  const canvas=await ocrCanvas(source).catch(()=>source);
+  const run=async(lang)=>{ const r=await withTimeout(window.Tesseract.recognize(canvas,lang,{logger:m=>{if(onProgress&&m.status==="recognizing text")onProgress(m.progress);}}),90000,"ocr timeout"); return ((r&&r.data&&r.data.text)||"").trim(); };
+  let text=""; try{ text=await run("eng"); }catch(e){}
+  if(text.replace(/[^A-Za-z0-9]/g,"").length<3){ try{ const t2=await run("eng+tam"); if(t2.length>text.length) text=t2; }catch(e){} }
+  return text;
+}
+
 /* ---------- OCR reader ---------- */
 $("ocrUpload").addEventListener("change", async (e) => {
   const file = e.target.files[0]; if (!file) return;
@@ -1474,13 +1605,9 @@ $("ocrUpload").addEventListener("change", async (e) => {
   $("ocrStatus").textContent = "Reading the photo with OCR (Tamil + English)…";
   speakBoth("புகைப்படத்தை படிக்கிறேன். சிறிது காத்திருக்கவும்.", "Reading the photo. Please wait a moment.");
   try {
-    const { data } = await withTimeout(window.Tesseract.recognize(file, "eng+tam", {
-      logger: (m) => { if (m.status === "recognizing text")
-        $("ocrStatus").textContent = `Reading… ${Math.round(m.progress * 100)}%`; },
-    }), 60000, "ocr timeout");
-    const text = (data.text || "").trim();
+    const text = await ocrRecognize(file,(pr)=>{ $("ocrStatus").textContent = `Reading… ${Math.round(pr * 100)}%`; });
     $("ocrText").value = text || "No clear text found. Try a closer, brighter photo.";
-    $("ocrStatus").textContent = text ? "Text recognised. Press Read aloud to hear it." : "No clear text found in that photo.";
+    $("ocrStatus").textContent = text ? ("Answer: "+text.slice(0,300)) : "No clear text found in that photo. Try closer, brighter.";
     if (text) { speak(text.slice(0, 600), /[\u0B80-\u0BFF]/.test(text) ? "ta" : "en");
       addAlert("Board read by OCR", text.slice(0, 70), "gold"); }
   } catch {
@@ -2398,10 +2525,9 @@ $("readerCaptureBtn").addEventListener("click", async () => {
   $("ocrStatus").textContent = "Reading captured board with OCR (Tamil + English)…";
   speakBoth("போர்டை படிக்கிறேன்.", "Reading the board now.");
   try {
-    const result = await withTimeout(window.Tesseract.recognize(canvas, "eng+tam"), 60000, "ocr timeout");
-    const text = ((result && result.data && result.data.text) || "").trim();
+    const text = await ocrRecognize(canvas);
     $("ocrText").value = text || "No clear text found. Move closer, keep the board straight, and capture again.";
-    $("ocrStatus").textContent = text ? "Text recognised from camera. Press Read aloud." : "No clear text — try closer and brighter.";
+    $("ocrStatus").textContent = text ? ("Answer: "+text.slice(0,300)) : "No clear text — try closer and brighter.";
     toast(text ? "Board text recognised ✓" : "Try a closer capture");
     if (text) speak(text.slice(0, 600), /[\u0B80-\u0BFF]/.test(text) ? "ta" : "en");
   } catch {
@@ -2711,10 +2837,15 @@ function askAI(question) {
   addBubble(question, "me");
   toast("Kann Thunai is thinking 💬");
   const [en, ta] = answerQuestion(question);
-  setTimeout(() => {
-    addBubble(en, "ai");
-    speakBoth(ta, en);
-    toast("Answer ready ✓");
+  setTimeout(async () => {
+    /* Answer is SHOWN and SPOKEN only in the selected language. */
+    let shown = en;
+    if (voiceLang === "ta") shown = ta;
+    else if (voiceLang !== "en") shown = (await translateText(en, voiceLang)) || ta;
+    addBubble(shown, "ai");
+    if (voiceLang === "ta" || shown === ta) speak(ta, "ta");
+    else speak(shown, voiceLang);
+    toast(LANGS[voiceLang].ready);
   }, 350);
 }
 const EXTRA_QUICK = ["What is 25 × 4?", "Study tips", "What should I do for fever?", "How does the family alert work?", "Set a reminder song", "What is the capital of India?"];
@@ -2766,7 +2897,7 @@ setInterval(updateRealStats, 3000);
   function imgFrom(input){return new Promise((res,rej)=>{const f=input&&input.files&&input.files[0]; if(!f)return rej(new Error("Photo choose pannunga")); const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=URL.createObjectURL(f);});}
   async function pixels(input){const img=await imgFrom(input); const c=document.createElement("canvas"); c.width=120;c.height=120; const x=c.getContext("2d"); x.drawImage(img,0,0,120,120); return x.getImageData(0,0,120,120).data;}
   const sig=$("signalBtn"); if(sig)sig.addEventListener("click",async()=>{try{out("signalResult","Checking signal colour…"); const d=await pixels($("signalFile")); let r=0,g=0,y=0; for(let i=0;i<d.length;i+=4){const R=d[i],G=d[i+1],B=d[i+2]; if(R>150&&G<110&&B<110)r++; if(G>130&&R<140&&B<140)g++; if(R>170&&G>140&&B<110)y++;} const m=Math.max(r,g,y); let ta,en; if(m<20){ta="Signal theriyala. Photo clear ah edukka sollunga.";en="Signal not clear. Take a clearer photo.";} else if(m===r){ta="Sivappu signal. Nillunga, road cross pannaadhinga.";en="Red signal. Stop, do not cross.";} else if(m===g){ta="Pachai signal. Paathu safe ah cross pannunga.";en="Green signal. Cross carefully.";} else {ta="Manjal signal. Wait pannunga.";en="Yellow signal. Wait.";} out("signalResult",en); say(ta,en); toast(en);}catch(e){out("signalResult",e.message); toast(e.message);}});
-  async function ocr(input){const f=input&&input.files&&input.files[0]; if(!f)throw new Error("Photo choose pannunga"); const ok=await ensureLibrary("Tesseract"); if(!ok||!window.Tesseract)throw new Error("OCR load aagala, internet check pannunga"); const r=await Tesseract.recognize(f,"eng"); return (r.data&&r.data.text||"").trim();}
+  async function ocr(input){const f=input&&input.files&&input.files[0]; if(!f)throw new Error("Photo choose pannunga"); return await ocrRecognize(f);}
   const money=$("moneySmartBtn"); if(money)money.addEventListener("click",async()=>{try{out("moneyResult","Reading note…"); const t=await ocr($("moneyFile")); const vals=[500,200,100,50,20,10].filter(v=>new RegExp("\\b"+v+"\\b").test(t)); const en=vals.length?("This looks like "+vals[0]+" rupees note."):"Note value clear ah theriyala. Clear photo edukka sollunga."; const ta=vals.length?("Idhu "+vals[0]+" rubaai note maari theriyudhu."):"Note value clear ah theriyala."; out("moneyResult",en+(t?" OCR: "+t.slice(0,80):"")); say(ta,en);}catch(e){out("moneyResult",e.message);}});
   const bus=$("busBtn"); if(bus)bus.addEventListener("click",async()=>{try{out("busSmartResult","Reading bus board…"); const t=await ocr($("busFile")); const en=t?("Bus board: "+t.replace(/\s+/g," ").slice(0,160)):"Bus board clear ah theriyala."; out("busSmartResult",en); say(en,en);}catch(e){out("busSmartResult",e.message);}});
   let fallOn=false,lastFall=0;
